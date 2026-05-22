@@ -9,6 +9,9 @@ import io.ktor.server.html.respondHtml
 import io.ktor.server.netty.EngineMain
 import io.ktor.server.plugins.calllogging.CallLogging
 import io.ktor.server.plugins.contentnegotiation.ContentNegotiation
+import io.ktor.server.plugins.ratelimit.RateLimit
+import io.ktor.server.plugins.ratelimit.RateLimitName
+import io.ktor.server.plugins.ratelimit.rateLimit
 import io.ktor.server.plugins.statuspages.StatusPages
 import io.ktor.server.request.receiveParameters
 import io.ktor.server.response.respondText
@@ -17,6 +20,8 @@ import io.ktor.server.routing.post
 import io.ktor.server.routing.routing
 import kotlinx.serialization.json.Json
 import nu.relax.agent.SceneAgent
+import nu.relax.infrastructure.cache.CachedScene
+import nu.relax.infrastructure.cache.SceneCache
 import nu.relax.infrastructure.http.PexelsClient
 import nu.relax.infrastructure.http.UnsplashClient
 import nu.relax.infrastructure.http.YoutubeClient
@@ -24,6 +29,7 @@ import nu.relax.infrastructure.http.buildGrokExecutor
 import nu.relax.web.errorPage
 import nu.relax.web.landingPage
 import nu.relax.web.relaxPage
+import kotlin.time.Duration.Companion.minutes
 
 private val logger = KotlinLogging.logger {}
 
@@ -38,13 +44,30 @@ fun Application.main() {
     val unsplash = UnsplashClient(props.unsplash)
     val youtube = YoutubeClient(props.youtube)
     val pexels = PexelsClient(props.pexels)
+    val sceneCache = SceneCache()
 
     install(ContentNegotiation) { json(Json { ignoreUnknownKeys = true }) }
     install(CallLogging)
+    install(RateLimit) {
+        register(RateLimitName("relax")) {
+            rateLimiter(limit = 10, refillPeriod = 1.minutes)
+            requestKey { call ->
+                call.request.headers["X-Forwarded-For"]
+                    ?.substringBefore(',')
+                    ?.trim()
+                    ?: call.request.local.remoteHost
+            }
+        }
+    }
     install(StatusPages) {
         exception<Throwable> { call, cause ->
             logger.error(cause) { "unhandled: ${cause.message}" }
             call.respondHtml(HttpStatusCode.InternalServerError) { errorPage(cause.message) }
+        }
+        status(HttpStatusCode.TooManyRequests) { call, status ->
+            call.respondHtml(status) {
+                errorPage("Vänta en stund — för många försök på kort tid.")
+            }
         }
     }
 
@@ -57,18 +80,37 @@ fun Application.main() {
             call.respondHtml { landingPage() }
         }
 
-        post("/relax") {
-            val prompt = call.receiveParameters()["prompt"]?.trim().orEmpty()
-            if (prompt.isBlank()) {
-                call.respondHtml { landingPage() }
-                return@post
+        rateLimit(RateLimitName("relax")) {
+            post("/relax") {
+                val prompt = call.receiveParameters()["prompt"]?.trim().orEmpty()
+                if (prompt.isBlank()) {
+                    call.respondHtml { landingPage() }
+                    return@post
+                }
+                val cached = sceneCache.get(prompt)
+                val result =
+                    if (cached != null) {
+                        logger.info { "cache hit: '$prompt'" }
+                        cached
+                    } else {
+                        val scene = sceneAgent.describe(prompt)
+                        logger.info { "scene: $scene" }
+                        val pexelsVideo = pexels.searchVideo(scene.videoQuery)
+                        val photo =
+                            if (pexelsVideo == null) {
+                                unsplash.searchPhoto(scene.imageQuery)
+                            } else {
+                                null
+                            }
+                        val music = youtube.searchVideo(scene.musicQuery)
+                        CachedScene(scene, pexelsVideo, photo, music).also {
+                            sceneCache.put(prompt, it)
+                        }
+                    }
+                call.respondHtml {
+                    relaxPage(result.scene, result.pexelsVideo, result.photo, result.music)
+                }
             }
-            val scene = sceneAgent.describe(prompt)
-            logger.info { "scene: $scene" }
-            val pexelsVideo = pexels.searchVideo(scene.videoQuery)
-            val photo = if (pexelsVideo == null) unsplash.searchPhoto(scene.imageQuery) else null
-            val music = youtube.searchVideo(scene.musicQuery)
-            call.respondHtml { relaxPage(scene, pexelsVideo, photo, music) }
         }
     }
 }

@@ -1,7 +1,7 @@
 package nu.relax.agent
 
 import ai.koog.agents.core.agent.AIAgent
-import ai.koog.prompt.executor.llms.SingleLLMPromptExecutor
+import ai.koog.prompt.executor.llms.MultiLLMPromptExecutor
 import ai.koog.prompt.llm.LLMCapability
 import ai.koog.prompt.llm.LLMProvider
 import ai.koog.prompt.llm.LLModel
@@ -13,7 +13,7 @@ import nu.relax.domain.RelaxScene
 private val logger = KotlinLogging.logger {}
 
 class SceneAgent(
-    private val executor: SingleLLMPromptExecutor,
+    private val executor: MultiLLMPromptExecutor,
     private val grokConfig: GrokConfig,
 ) {
     private val model =

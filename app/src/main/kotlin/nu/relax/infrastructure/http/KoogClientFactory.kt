@@ -4,6 +4,7 @@ import ai.koog.http.client.KoogHttpClient
 import ai.koog.http.client.ktor.fromKtorClient
 import ai.koog.prompt.executor.clients.openai.OpenAIClientSettings
 import ai.koog.prompt.executor.clients.openai.OpenAILLMClient
+import ai.koog.prompt.executor.llms.MultiLLMPromptExecutor
 import ai.koog.prompt.executor.llms.SingleLLMPromptExecutor
 import io.github.oshai.kotlinlogging.KotlinLogging
 import io.ktor.client.HttpClient
@@ -15,7 +16,7 @@ import io.ktor.http.ContentType
 import io.ktor.http.contentType
 import nu.relax.GrokConfig
 
-fun buildGrokExecutor(config: GrokConfig): SingleLLMPromptExecutor {
+fun buildGrokExecutor(config: GrokConfig): MultiLLMPromptExecutor {
     val ktorClient =
         HttpClient(CIO) {
             install(HttpTimeout) {
@@ -32,7 +33,7 @@ fun buildGrokExecutor(config: GrokConfig): SingleLLMPromptExecutor {
                 header("Authorization", "Bearer ${config.apiKey}")
             }
         }
-    return SingleLLMPromptExecutor(
+    return MultiLLMPromptExecutor(
         OpenAILLMClient(
             settings = OpenAIClientSettings(baseUrl = config.baseUrl),
             httpClient =
