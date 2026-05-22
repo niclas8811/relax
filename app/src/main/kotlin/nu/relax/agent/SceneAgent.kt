@@ -116,15 +116,20 @@ private val SYSTEM_PROMPT =
 
 private val SURPRISE_PROMPT =
     """
-    Användaren bad om en överraskning. Hitta på en specifik, oväntad och avslappnande scen själv.
-    Var KREATIV — undvik klyschor som "tropisk strand", "tät skog", "höga berg".
-    Tänk på: specifika platser med namn, ovanliga väderfenomen, intima vardagsmiljöer, kulturella miljöer, mindre kända naturplatser. Variation i klimat, tid på dygnet, årstid.
+    Användaren bad om en överraskning. Hitta på en specifik, oväntad och avslappnande scen.
+    Välj antingen NATUR eller RYMD/KOSMOS — variera mellan dessa, undvik att alltid välja samma.
+
+    NATUR: lugna miljöer från jorden — bergslandskap, hav, skogar, öknar, polarregioner, vulkanlandskap, korallrev, mossiga skogar, ovanliga väderfenomen, mindre kända naturplatser. Variation i klimat, tid på dygnet, årstid. INGA städer, INGA människomiljöer, INGA byggnader.
+
+    RYMD/KOSMOS: galaxer, nebulosor, planeter och deras månar, asteroidbälten, stjärnsamlingar, svarta hål, supernovarester, kometer, vyer från rymdfärja eller satellit, fjärran solsystem, mjölkvägen från jorden, norrsken från rymden. Spegla det majestätiska och stilla.
+
+    Undvik klyschor som "tropisk strand" eller "tät skog" — välj specifika, mindre kända platser eller fenomen.
 
     Returnera ENDAST ett JSON-objekt:
     {
-      "seedPrompt": "<en kort beskrivning på svenska, 3-8 ord, som om användaren själv hade skrivit den, t.ex. 'snöfall över finsk timmerstuga' eller 'morgon i marockansk medina' eller 'regn mot pariskafé i november'>",
+      "seedPrompt": "<en kort beskrivning på svenska, 3-8 ord, t.ex. 'gryning över patagoniska glaciärer', 'andromedagalaxen i fjärran', 'mossig skog i Olympic National Park', 'saturnus ringar i närbild'>",
       "imageQuery": "<engelska söktermer för Unsplash-fallback, 2-4 ord>",
-      "videoQuery": "<engelska söktermer för Pexels-stockclip, 2-4 ord. Långsamt rörligt, ingen människa/snabb rörelse.>",
+      "videoQuery": "<engelska söktermer för Pexels-stockclip, 2-4 ord. För natur: 'forest sunlight slow', 'ocean waves drone', 'aurora timelapse'. För rymd: 'nebula slow', 'galaxy stars space', 'earth from space'. Långsamt rörligt, ingen människa.>",
       "musicQuery": "<engelska söktermer för lugn INSTRUMENTAL musikvideo på YouTube. ENDAST musik (piano, gitarr, strängar, ambient) — INGA naturljud, ASMR, soundscapes.>",
       "mood": "<ett svenskt ord>",
       "poeticText": "<en mening på svenska, max 80 tecken, poetisk>"
