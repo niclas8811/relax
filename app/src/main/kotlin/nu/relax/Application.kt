@@ -17,6 +17,7 @@ import io.ktor.server.routing.post
 import io.ktor.server.routing.routing
 import kotlinx.serialization.json.Json
 import nu.relax.agent.SceneAgent
+import nu.relax.infrastructure.http.PexelsClient
 import nu.relax.infrastructure.http.UnsplashClient
 import nu.relax.infrastructure.http.YoutubeClient
 import nu.relax.infrastructure.http.buildGrokExecutor
@@ -36,6 +37,7 @@ fun Application.main() {
     val sceneAgent = SceneAgent(grokExecutor, props.grok)
     val unsplash = UnsplashClient(props.unsplash)
     val youtube = YoutubeClient(props.youtube)
+    val pexels = PexelsClient(props.pexels)
 
     install(ContentNegotiation) { json(Json { ignoreUnknownKeys = true }) }
     install(CallLogging)
@@ -63,9 +65,10 @@ fun Application.main() {
             }
             val scene = sceneAgent.describe(prompt)
             logger.info { "scene: $scene" }
-            val photo = unsplash.searchPhoto(scene.imageQuery)
-            val video = youtube.searchVideo(scene.musicQuery)
-            call.respondHtml { relaxPage(scene, photo, video) }
+            val pexelsVideo = pexels.searchVideo(scene.videoQuery)
+            val photo = if (pexelsVideo == null) unsplash.searchPhoto(scene.imageQuery) else null
+            val music = youtube.searchVideo(scene.musicQuery)
+            call.respondHtml { relaxPage(scene, pexelsVideo, photo, music) }
         }
     }
 }

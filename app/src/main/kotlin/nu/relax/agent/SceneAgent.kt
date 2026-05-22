@@ -56,8 +56,9 @@ private val SYSTEM_PROMPT =
     Du tolkar en användares fritext om en miljö de vill slappna av i.
     Returnera ENDAST ett JSON-objekt:
     {
-      "imageQuery": "<engelska söktermer för en avslappnande, landskaplig bild på Unsplash, 2-4 ord, t.ex. 'sarek mountain lake' eller 'maldives underwater coral'>",
-      "musicQuery": "<engelska söktermer för en lång ambient/avslappnande video på YouTube som passar miljön, t.ex. 'forest ambient music 1 hour' eller 'ocean waves underwater calm'>",
+      "imageQuery": "<engelska söktermer för en avslappnande, landskaplig bild på Unsplash (fallback om video saknas), 2-4 ord, t.ex. 'sarek mountain lake' eller 'maldives underwater coral'>",
+      "videoQuery": "<engelska söktermer för ett lugnt, långsamt rörligt landskaps-stockclip på Pexels, 2-4 ord. Tänk på vad som loopar snyggt: 'clouds time lapse', 'ocean waves slow', 'forest sunlight', 'campfire close up', 'underwater coral'. Undvik människor, fordon, snabba rörelser.>",
+      "musicQuery": "<engelska söktermer för en lång lugn INSTRUMENTAL MUSIKVIDEO på YouTube som passar miljöns stämning. ENDAST musik (piano, gitarr, strängar, syntar, ambient music) — ABSOLUT INGA naturljud, vatten, vind, regn, vågor, fågelsång, ASMR eller soundscapes. T.ex. 'calm piano music 1 hour', 'cinematic ambient music relaxing', 'deep focus instrumental music'>",
       "mood": "<ett svenskt ord, t.ex. lugn, mäktig, drömsk, varm, kall>",
       "poeticText": "<en mening på svenska, max 80 tecken, som målar bilden poetiskt>"
     }

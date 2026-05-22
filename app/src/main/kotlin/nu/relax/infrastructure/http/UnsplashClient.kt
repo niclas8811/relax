@@ -22,7 +22,9 @@ data class UnsplashPhoto(
     val photographerUrl: String,
 )
 
-class UnsplashClient(private val config: UnsplashConfig) {
+class UnsplashClient(
+    private val config: UnsplashConfig,
+) {
     private val http =
         HttpClient(CIO) {
             install(ContentNegotiation) {
@@ -54,19 +56,32 @@ class UnsplashClient(private val config: UnsplashConfig) {
     }
 
     @Serializable
-    private data class SearchResponse(val results: List<Result>)
+    private data class SearchResponse(
+        val results: List<Result>,
+    )
 
     @Serializable
-    private data class Result(val urls: Urls, val user: User)
+    private data class Result(
+        val urls: Urls,
+        val user: User,
+    )
 
     @Serializable
-    private data class Urls(val full: String, val regular: String)
+    private data class Urls(
+        val full: String,
+        val regular: String,
+    )
 
     @Serializable
-    private data class User(val name: String, val links: UserLinks)
+    private data class User(
+        val name: String,
+        val links: UserLinks,
+    )
 
     @Serializable
-    private data class UserLinks(@SerialName("html") val html: String)
+    private data class UserLinks(
+        @SerialName("html") val html: String,
+    )
 
     companion object {
         private val FALLBACK =

@@ -92,6 +92,16 @@ body.immersive { background: #000; overflow: hidden; }
     0%   { transform: scale(1.00) translate(0%, 0%); }
     100% { transform: scale(1.18) translate(-2%, 1.5%); }
 }
+.bg-video { position: fixed; inset: 0; background: #000; }
+.bg-video .bg {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    transition: opacity 1.4s ease;
+    will-change: opacity;
+}
+.bg-video .bg.visible { opacity: 1; }
 .music-wrap {
     position: fixed; bottom: 1rem; right: 1rem;
     width: 320px; height: 180px;

@@ -18,14 +18,21 @@ data class YoutubeConfig(
     val baseUrl: String,
 )
 
+data class PexelsConfig(
+    val apiKey: String,
+    val baseUrl: String,
+)
+
 data class RelaxProperties(
     val grok: GrokConfig,
     val unsplash: UnsplashConfig,
     val youtube: YoutubeConfig,
+    val pexels: PexelsConfig,
 )
 
 fun Application.loadProperties(): RelaxProperties {
     val config = environment.config
+
     fun str(key: String) = config.property(key).getString()
     return RelaxProperties(
         grok =
@@ -43,6 +50,11 @@ fun Application.loadProperties(): RelaxProperties {
             YoutubeConfig(
                 apiKey = str("relax.youtube.apiKey"),
                 baseUrl = str("relax.youtube.baseUrl"),
+            ),
+        pexels =
+            PexelsConfig(
+                apiKey = str("relax.pexels.apiKey"),
+                baseUrl = str("relax.pexels.baseUrl"),
             ),
     )
 }

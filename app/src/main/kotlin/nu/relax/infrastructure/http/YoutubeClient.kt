@@ -20,7 +20,9 @@ data class YoutubeVideo(
     val title: String,
 )
 
-class YoutubeClient(private val config: YoutubeConfig) {
+class YoutubeClient(
+    private val config: YoutubeConfig,
+) {
     private val http =
         HttpClient(CIO) {
             install(ContentNegotiation) {
@@ -37,6 +39,7 @@ class YoutubeClient(private val config: YoutubeConfig) {
                     parameter("type", "video")
                     parameter("videoEmbeddable", "true")
                     parameter("videoDuration", "long")
+                    parameter("videoCategoryId", "10")
                     parameter("maxResults", 1)
                     parameter("key", config.apiKey)
                 }.body()
@@ -53,16 +56,25 @@ class YoutubeClient(private val config: YoutubeConfig) {
     }
 
     @Serializable
-    private data class SearchResponse(val items: List<Item>)
+    private data class SearchResponse(
+        val items: List<Item>,
+    )
 
     @Serializable
-    private data class Item(val id: Id, val snippet: Snippet)
+    private data class Item(
+        val id: Id,
+        val snippet: Snippet,
+    )
 
     @Serializable
-    private data class Id(@SerialName("videoId") val videoId: String)
+    private data class Id(
+        @SerialName("videoId") val videoId: String,
+    )
 
     @Serializable
-    private data class Snippet(val title: String)
+    private data class Snippet(
+        val title: String,
+    )
 
     companion object {
         // Long ambient nature video — used when search returns nothing.
