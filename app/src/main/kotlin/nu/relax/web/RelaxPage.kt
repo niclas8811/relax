@@ -16,7 +16,16 @@ import nu.relax.infrastructure.http.PexelsVideo
 import nu.relax.infrastructure.http.UnsplashPhoto
 import nu.relax.infrastructure.http.YoutubeVideo
 
+private fun truncate(
+    text: String,
+    max: Int,
+): String {
+    val trimmed = text.trim()
+    return if (trimmed.length <= max) trimmed else trimmed.take(max - 1).trimEnd() + "…"
+}
+
 fun HTML.relaxPage(
+    prompt: String,
     scene: RelaxScene,
     pexelsVideo: PexelsVideo?,
     photo: UnsplashPhoto?,
@@ -69,7 +78,8 @@ fun HTML.relaxPage(
         }
     }
     div(classes = "caption") {
-        +scene.poeticText
+        span(classes = "inspiration") { +"inspirerad av: “${truncate(prompt, 90)}”" }
+        span(classes = "poetic") { +scene.poeticText }
         span(classes = "credit") {
             if (pexelsVideo != null) {
                 +"Video: "

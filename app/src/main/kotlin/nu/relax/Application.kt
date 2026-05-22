@@ -82,33 +82,51 @@ fun Application.main() {
 
         rateLimit(RateLimitName("relax")) {
             post("/relax") {
-                val prompt = call.receiveParameters()["prompt"]?.trim().orEmpty()
-                if (prompt.isBlank()) {
+                val params = call.receiveParameters()
+                val isSurprise = params["surprise"] == "1"
+                val userPrompt = params["prompt"]?.trim().orEmpty()
+                if (!isSurprise && userPrompt.isBlank()) {
                     call.respondHtml { landingPage() }
                     return@post
                 }
-                val cached = sceneCache.get(prompt)
                 val result =
-                    if (cached != null) {
-                        logger.info { "cache hit: '$prompt'" }
-                        cached
-                    } else {
-                        val scene = sceneAgent.describe(prompt)
-                        logger.info { "scene: $scene" }
+                    if (isSurprise) {
+                        val scene = sceneAgent.surprise()
+                        logger.info { "surprise scene: $scene" }
+                        val displayPrompt = scene.seedPrompt?.takeIf { it.isNotBlank() } ?: "en slumpartad idé"
                         val pexelsVideo = pexels.searchVideo(scene.videoQuery)
-                        val photo =
-                            if (pexelsVideo == null) {
-                                unsplash.searchPhoto(scene.imageQuery)
-                            } else {
-                                null
-                            }
+                        val photo = if (pexelsVideo == null) unsplash.searchPhoto(scene.imageQuery) else null
                         val music = youtube.searchVideo(scene.musicQuery)
-                        CachedScene(scene, pexelsVideo, photo, music).also {
-                            sceneCache.put(prompt, it)
+                        CachedScene(displayPrompt, scene, pexelsVideo, photo, music)
+                    } else {
+                        val cached = sceneCache.get(userPrompt)
+                        if (cached != null) {
+                            logger.info { "cache hit: '$userPrompt'" }
+                            cached
+                        } else {
+                            val scene = sceneAgent.describe(userPrompt)
+                            logger.info { "scene: $scene" }
+                            val pexelsVideo = pexels.searchVideo(scene.videoQuery)
+                            val photo =
+                                if (pexelsVideo == null) {
+                                    unsplash.searchPhoto(scene.imageQuery)
+                                } else {
+                                    null
+                                }
+                            val music = youtube.searchVideo(scene.musicQuery)
+                            CachedScene(userPrompt, scene, pexelsVideo, photo, music).also {
+                                sceneCache.put(userPrompt, it)
+                            }
                         }
                     }
                 call.respondHtml {
-                    relaxPage(result.scene, result.pexelsVideo, result.photo, result.music)
+                    relaxPage(
+                        result.prompt,
+                        result.scene,
+                        result.pexelsVideo,
+                        result.photo,
+                        result.music,
+                    )
                 }
             }
         }

@@ -41,6 +41,19 @@ class SceneAgent(
         return Json.decodeFromString(RelaxScene.serializer(), extractJson(raw))
     }
 
+    suspend fun surprise(): RelaxScene {
+        val agent =
+            AIAgent(
+                promptExecutor = executor,
+                llmModel = model,
+                systemPrompt = SURPRISE_PROMPT,
+                temperature = 0.9,
+            )
+        val raw = agent.run("Hitta på en oväntad, avslappnande scen åt mig nu.")
+        logger.info { "surprise raw response: ${raw.take(300)}" }
+        return Json.decodeFromString(RelaxScene.serializer(), extractJson(raw))
+    }
+
     private fun extractJson(raw: String): String {
         val trimmed = raw.trim()
         if (trimmed.startsWith("{")) return trimmed
@@ -61,6 +74,24 @@ private val SYSTEM_PROMPT =
       "musicQuery": "<engelska söktermer för en lång lugn INSTRUMENTAL MUSIKVIDEO på YouTube som passar miljöns stämning. ENDAST musik (piano, gitarr, strängar, syntar, ambient music) — ABSOLUT INGA naturljud, vatten, vind, regn, vågor, fågelsång, ASMR eller soundscapes. T.ex. 'calm piano music 1 hour', 'cinematic ambient music relaxing', 'deep focus instrumental music'>",
       "mood": "<ett svenskt ord, t.ex. lugn, mäktig, drömsk, varm, kall>",
       "poeticText": "<en mening på svenska, max 80 tecken, som målar bilden poetiskt>"
+    }
+    Inga kommentarer, ingen markdown, bara JSON.
+    """.trimIndent()
+
+private val SURPRISE_PROMPT =
+    """
+    Användaren bad om en överraskning. Hitta på en specifik, oväntad och avslappnande scen själv.
+    Var KREATIV — undvik klyschor som "tropisk strand", "tät skog", "höga berg".
+    Tänk på: specifika platser med namn, ovanliga väderfenomen, intima vardagsmiljöer, kulturella miljöer, mindre kända naturplatser. Variation i klimat, tid på dygnet, årstid.
+
+    Returnera ENDAST ett JSON-objekt:
+    {
+      "seedPrompt": "<en kort beskrivning på svenska, 3-8 ord, som om användaren själv hade skrivit den, t.ex. 'snöfall över finsk timmerstuga' eller 'morgon i marockansk medina' eller 'regn mot pariskafé i november'>",
+      "imageQuery": "<engelska söktermer för Unsplash-fallback, 2-4 ord>",
+      "videoQuery": "<engelska söktermer för Pexels-stockclip, 2-4 ord. Långsamt rörligt, ingen människa/snabb rörelse.>",
+      "musicQuery": "<engelska söktermer för lugn INSTRUMENTAL musikvideo på YouTube. ENDAST musik (piano, gitarr, strängar, ambient) — INGA naturljud, ASMR, soundscapes.>",
+      "mood": "<ett svenskt ord>",
+      "poeticText": "<en mening på svenska, max 80 tecken, poetisk>"
     }
     Inga kommentarer, ingen markdown, bara JSON.
     """.trimIndent()

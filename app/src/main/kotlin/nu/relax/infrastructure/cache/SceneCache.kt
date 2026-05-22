@@ -12,6 +12,7 @@ import kotlin.time.Duration.Companion.days
 private val logger = KotlinLogging.logger {}
 
 data class CachedScene(
+    val prompt: String,
     val scene: RelaxScene,
     val pexelsVideo: PexelsVideo?,
     val photo: UnsplashPhoto?,

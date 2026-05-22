@@ -9,4 +9,5 @@ data class RelaxScene(
     val musicQuery: String,
     val mood: String,
     val poeticText: String,
+    val seedPrompt: String? = null,
 )

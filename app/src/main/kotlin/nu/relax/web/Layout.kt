@@ -34,12 +34,20 @@ body.landing {
     font-family: inherit;
 }
 .landing textarea:focus { outline: none; border-color: rgba(255,255,255,0.3); background: rgba(255,255,255,0.09); }
+.landing .actions { display: flex; gap: 0.6rem; }
+.landing .actions button { flex: 1; }
 .landing button {
     background: #fff; color: #000; border: 0; border-radius: 12px;
     padding: 0.9rem 1.5rem; font-size: 1rem; cursor: pointer; font-weight: 500;
-    transition: transform 120ms ease, opacity 120ms ease;
+    transition: transform 120ms ease, opacity 120ms ease, background 120ms ease;
 }
 .landing button:hover { transform: translateY(-1px); }
+.landing button.secondary {
+    background: transparent; color: #e5e7eb;
+    border: 1px solid rgba(255,255,255,0.18);
+    font-weight: 400;
+}
+.landing button.secondary:hover { background: rgba(255,255,255,0.06); }
 .landing .hint { font-size: 0.85rem; color: #6b7280; margin-top: 1.5rem; }
 
 .landing button { position: relative; }
@@ -130,6 +138,8 @@ body.immersive { background: #000; overflow: hidden; }
     color: #fff; text-shadow: 0 2px 8px rgba(0,0,0,0.85);
     font-size: 1.1rem; line-height: 1.4;
 }
+.caption .inspiration { display: block; font-size: 0.8rem; opacity: 0.55; margin-bottom: 0.35rem; font-style: italic; }
+.caption .poetic { display: block; }
 .caption .credit { display: block; margin-top: 0.4rem; font-size: 0.75rem; opacity: 0.7; }
 .caption .credit a { color: inherit; text-decoration: underline; }
 .again {

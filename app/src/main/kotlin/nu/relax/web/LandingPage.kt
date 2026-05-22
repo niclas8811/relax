@@ -28,10 +28,16 @@ fun HTML.landingPage() =
                     attributes["autofocus"] = "autofocus"
                     attributes["rows"] = "3"
                 }
-                button(type = ButtonType.submit) {
-                    id = "relax-submit"
-                    span(classes = "label") { +"ta mig dit" }
-                    span(classes = "spinner") {}
+                div(classes = "actions") {
+                    button(type = ButtonType.submit) {
+                        id = "relax-submit"
+                        span(classes = "label") { +"för mig dit" }
+                        span(classes = "spinner") {}
+                    }
+                    button(type = ButtonType.button, classes = "secondary") {
+                        id = "relax-surprise"
+                        +"överraska mig"
+                    }
                 }
             }
             p(classes = "hint") {
@@ -52,6 +58,7 @@ fun HTML.landingPage() =
                         if (!form) return;
                         var ta = form.querySelector('textarea');
                         var btn = document.getElementById('relax-submit');
+                        var surprise = document.getElementById('relax-surprise');
                         var overlay = document.getElementById('loading-overlay');
                         function showLoading() {
                             if (btn) btn.classList.add('loading');
@@ -66,6 +73,17 @@ fun HTML.landingPage() =
                                 }
                             });
                         }
+                        if (surprise) {
+                            surprise.addEventListener('click', function () {
+                                if (ta) ta.removeAttribute('required');
+                                var hidden = document.createElement('input');
+                                hidden.type = 'hidden';
+                                hidden.name = 'surprise';
+                                hidden.value = '1';
+                                form.appendChild(hidden);
+                                form.requestSubmit();
+                            });
+                        }
                         form.addEventListener('submit', function () {
                             showLoading();
                         });
@@ -73,7 +91,12 @@ fun HTML.landingPage() =
                             if (e.persisted) {
                                 if (btn) btn.classList.remove('loading');
                                 if (overlay) overlay.classList.remove('visible');
-                                if (ta) ta.removeAttribute('readonly');
+                                if (ta) {
+                                    ta.removeAttribute('readonly');
+                                    ta.setAttribute('required', 'required');
+                                }
+                                var hidden = form.querySelector('input[name="surprise"]');
+                                if (hidden) hidden.remove();
                             }
                         });
                     })();
