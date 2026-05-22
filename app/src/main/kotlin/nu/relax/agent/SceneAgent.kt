@@ -29,11 +29,13 @@ class SceneAgent(
         )
 
     suspend fun describe(userPrompt: String): RelaxScene {
+        val seed = MUSICAL_SEEDS.random()
+        logger.info { "musical seed: $seed" }
         val agent =
             AIAgent(
                 promptExecutor = executor,
                 llmModel = model,
-                systemPrompt = SYSTEM_PROMPT,
+                systemPrompt = SYSTEM_PROMPT + musicSeedClause(seed),
                 temperature = 0.4,
             )
         val raw = agent.run(userPrompt)
@@ -42,17 +44,22 @@ class SceneAgent(
     }
 
     suspend fun surprise(): RelaxScene {
+        val seed = MUSICAL_SEEDS.random()
+        logger.info { "musical seed (surprise): $seed" }
         val agent =
             AIAgent(
                 promptExecutor = executor,
                 llmModel = model,
-                systemPrompt = SURPRISE_PROMPT,
+                systemPrompt = SURPRISE_PROMPT + musicSeedClause(seed),
                 temperature = 0.9,
             )
         val raw = agent.run("Hitta på en oväntad, avslappnande scen åt mig nu.")
         logger.info { "surprise raw response: ${raw.take(300)}" }
         return Json.decodeFromString(RelaxScene.serializer(), extractJson(raw))
     }
+
+    private fun musicSeedClause(seed: String): String =
+        "\n\nVIKTIGT för musicQuery denna gång: använd \"$seed\" som musikalisk stil/instrument. Bygg din musicQuery runt denna stil."
 
     private fun extractJson(raw: String): String {
         val trimmed = raw.trim()
@@ -63,6 +70,35 @@ class SceneAgent(
         return trimmed.substring(start, end + 1)
     }
 }
+
+private val MUSICAL_SEEDS =
+    listOf(
+        "solo piano",
+        "classical guitar",
+        "celtic harp",
+        "string quartet",
+        "cello solo",
+        "violin minimalist",
+        "synth pads ambient",
+        "lo-fi beats chill",
+        "neoclassical piano",
+        "tibetan singing bowls",
+        "drone ambient",
+        "shakuhachi flute meditation",
+        "post-rock instrumental",
+        "ethereal choir",
+        "icelandic ambient",
+        "minimalist piano like Einaudi",
+        "jazz piano late night",
+        "ambient electronic Brian Eno",
+        "gregorian chant",
+        "film score cinematic strings",
+        "harp and flute meditation",
+        "japanese koto traditional",
+        "indian classical sitar",
+        "spanish classical guitar",
+        "scandinavian folk acoustic",
+    )
 
 private val SYSTEM_PROMPT =
     """

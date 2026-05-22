@@ -40,18 +40,18 @@ class YoutubeClient(
                     parameter("videoEmbeddable", "true")
                     parameter("videoDuration", "long")
                     parameter("videoCategoryId", "10")
-                    parameter("maxResults", 1)
+                    parameter("maxResults", 15)
                     parameter("key", config.apiKey)
                 }.body()
 
-        val first = response.items.firstOrNull()
-        if (first == null) {
+        if (response.items.isEmpty()) {
             logger.warn { "YouTube returned no results for '$query', using fallback" }
             return FALLBACK
         }
+        val pick = response.items.random()
         return YoutubeVideo(
-            videoId = first.id.videoId,
-            title = first.snippet.title,
+            videoId = pick.id.videoId,
+            title = pick.snippet.title,
         )
     }
 
