@@ -18,4 +18,4 @@ COPY --from=build /workspace/app.jar app.jar
 
 ENV JAVA_OPTS=""
 EXPOSE 8080
-ENTRYPOINT ["sh", "-c", "exec java $JAVA_OPTS -jar /app/app.jar -port=${PORT:-8080}"]
+ENTRYPOINT ["sh", "-c", "exec java $JAVA_OPTS -jar /app/app.jar"]

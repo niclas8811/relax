@@ -42,6 +42,45 @@ body.landing {
 .landing button:hover { transform: translateY(-1px); }
 .landing .hint { font-size: 0.85rem; color: #6b7280; margin-top: 1.5rem; }
 
+.landing button { position: relative; }
+.landing button .spinner { display: none; }
+.landing button.loading { color: transparent; pointer-events: none; opacity: 0.85; }
+.landing button.loading .label { visibility: hidden; }
+.landing button.loading .spinner {
+    display: block;
+    position: absolute; top: 50%; left: 50%;
+    width: 18px; height: 18px; margin: -9px 0 0 -9px;
+    border-radius: 50%;
+    border: 2px solid rgba(0,0,0,0.2);
+    border-top-color: #000;
+    animation: spin 700ms linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.loading-overlay {
+    position: fixed; inset: 0;
+    background: rgba(11, 13, 17, 0.78);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0; pointer-events: none;
+    transition: opacity 200ms ease;
+    z-index: 10;
+}
+.loading-overlay.visible { opacity: 1; pointer-events: auto; }
+.loading-card {
+    text-align: center; color: #e5e7eb;
+    display: flex; flex-direction: column; align-items: center; gap: 1.2rem;
+}
+.loading-card p { margin: 0; font-size: 1rem; opacity: 0.8; letter-spacing: 0.02em; }
+.spinner-large {
+    width: 42px; height: 42px;
+    border-radius: 50%;
+    border: 3px solid rgba(255,255,255,0.15);
+    border-top-color: rgba(255,255,255,0.85);
+    animation: spin 800ms linear infinite;
+}
+
 body.immersive { background: #000; overflow: hidden; }
 .kenburns {
     position: fixed; inset: 0;
@@ -53,11 +92,29 @@ body.immersive { background: #000; overflow: hidden; }
     0%   { transform: scale(1.00) translate(0%, 0%); }
     100% { transform: scale(1.18) translate(-2%, 1.5%); }
 }
-.music {
+.music-wrap {
     position: fixed; bottom: 1rem; right: 1rem;
-    width: 320px; height: 180px; border: 0; border-radius: 12px;
-    opacity: 0.88; box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+    width: 320px; height: 180px;
+    pointer-events: none;
 }
+.music {
+    width: 100%; height: 100%; border: 0; border-radius: 12px;
+    opacity: 0.88; box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+    transition: opacity 250ms ease;
+    pointer-events: auto;
+}
+.music-toggle {
+    position: absolute; top: -10px; right: -10px; z-index: 2;
+    width: 28px; height: 28px; border-radius: 50%;
+    background: rgba(0,0,0,0.65); color: #fff;
+    border: 1px solid rgba(255,255,255,0.18);
+    font-size: 0.9rem; line-height: 1; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0.55; transition: opacity 120ms ease, transform 120ms ease;
+    padding: 0; pointer-events: auto;
+}
+.music-toggle:hover { opacity: 1; transform: scale(1.05); }
+.music-wrap.music-hidden .music { opacity: 0; pointer-events: none; }
 .caption {
     position: fixed; bottom: 1.25rem; left: 1.25rem; max-width: 24rem;
     color: #fff; text-shadow: 0 2px 8px rgba(0,0,0,0.85);
