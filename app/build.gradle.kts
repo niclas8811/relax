@@ -1,0 +1,36 @@
+plugins {
+    alias(libs.plugins.kotlin.jvm)
+    alias(libs.plugins.kotlin.serialization)
+    alias(libs.plugins.ktor)
+    alias(libs.plugins.kotlinter)
+}
+
+dependencies {
+    implementation(libs.kotlin.logging)
+    implementation(libs.bundles.ktor.server)
+    implementation(libs.bundles.ktor.client)
+    implementation(libs.bundles.koog)
+
+    runtimeOnly(libs.logback)
+}
+
+kotlin {
+    jvmToolchain(25)
+    compilerOptions {
+        freeCompilerArgs.addAll("-Xjsr305=strict")
+    }
+}
+
+application {
+    mainClass.set("nu.relax.ApplicationKt")
+}
+
+tasks.shadowJar {
+    mergeServiceFiles()
+    isZip64 = true
+    duplicatesStrategy = DuplicatesStrategy.INCLUDE
+}
+
+kotlinter {
+    ignoreFormatFailures = true
+}

@@ -1,0 +1,10 @@
+.git
+.gitignore
+.gradle
+.idea
+.kotlin
+.claude
+**/build
+*.md
+Dockerfile
+.dockerignore

@@ -1,0 +1,50 @@
+[versions]
+koog           = "0.8.0"
+kotlin         = "2.3.20"
+kotlin-logging = "8.0.01"
+kotlinter      = "5.4.2"
+ktor           = "3.4.1"
+logback        = "1.5.32"
+
+[libraries]
+koog-agents             = { module = "ai.koog:koog-agents",                              version.ref = "koog" }
+koog-ktor               = { module = "ai.koog:koog-ktor",                                version.ref = "koog" }
+koog-prompt-executor-llms-all = { module = "ai.koog:prompt-executor-llms-all",           version.ref = "koog" }
+kotlin-logging          = { module = "io.github.oshai:kotlin-logging-jvm",               version.ref = "kotlin-logging" }
+ktor-client-cio         = { module = "io.ktor:ktor-client-cio",                          version.ref = "ktor" }
+ktor-client-content-negotiation = { module = "io.ktor:ktor-client-content-negotiation",  version.ref = "ktor" }
+ktor-client-core        = { module = "io.ktor:ktor-client-core",                         version.ref = "ktor" }
+ktor-serialization-json = { module = "io.ktor:ktor-serialization-kotlinx-json",          version.ref = "ktor" }
+ktor-server-call-logging       = { module = "io.ktor:ktor-server-call-logging",          version.ref = "ktor" }
+ktor-server-config-yaml        = { module = "io.ktor:ktor-server-config-yaml",           version.ref = "ktor" }
+ktor-server-content-negotiation = { module = "io.ktor:ktor-server-content-negotiation",  version.ref = "ktor" }
+ktor-server-core               = { module = "io.ktor:ktor-server-core",                  version.ref = "ktor" }
+ktor-server-netty              = { module = "io.ktor:ktor-server-netty",                 version.ref = "ktor" }
+ktor-server-status-pages       = { module = "io.ktor:ktor-server-status-pages",          version.ref = "ktor" }
+ktor-server-html-builder       = { module = "io.ktor:ktor-server-html-builder",          version.ref = "ktor" }
+logback                 = { module = "ch.qos.logback:logback-classic",                   version.ref = "logback" }
+
+[bundles]
+koog = ["koog-agents", "koog-ktor", "koog-prompt-executor-llms-all"]
+ktor-client = [
+    "ktor-client-cio",
+    "ktor-client-core",
+    "ktor-client-content-negotiation",
+    "ktor-serialization-json",
+]
+ktor-server = [
+    "ktor-serialization-json",
+    "ktor-server-call-logging",
+    "ktor-server-config-yaml",
+    "ktor-server-content-negotiation",
+    "ktor-server-core",
+    "ktor-server-html-builder",
+    "ktor-server-netty",
+    "ktor-server-status-pages",
+]
+
+[plugins]
+kotlin-jvm           = { id = "org.jetbrains.kotlin.jvm",                  version.ref = "kotlin" }
+kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
+ktor                 = { id = "io.ktor.plugin",                            version.ref = "ktor" }
+kotlinter            = { id = "org.jmailen.kotlinter",                     version.ref = "kotlinter" }
