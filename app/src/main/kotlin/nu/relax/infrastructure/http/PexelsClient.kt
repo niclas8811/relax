@@ -47,7 +47,7 @@ class PexelsClient(
                         parameter("query", query)
                         parameter("orientation", "landscape")
                         parameter("size", "medium")
-                        parameter("per_page", 5)
+                        parameter("per_page", 15)
                         header("Authorization", config.apiKey)
                     }.body()
             } catch (e: Exception) {
@@ -55,11 +55,18 @@ class PexelsClient(
                 return null
             }
 
+        if (response.videos.isEmpty()) {
+            logger.warn { "Pexels returned no videos for '$query'" }
+            return null
+        }
+        // Longer clips tend to be slower-paced. Pick randomly among the top 3 longest
+        // to keep variety without falling back to short, fast-cut material.
         val video =
-            response.videos.firstOrNull() ?: run {
-                logger.warn { "Pexels returned no videos for '$query'" }
-                return null
-            }
+            response.videos
+                .sortedByDescending { it.duration }
+                .take(3)
+                .random()
+        logger.info { "Pexels picked video ${video.id} (${video.duration}s) for '$query'" }
         val file =
             pickBestFile(video.videoFiles) ?: run {
                 logger.warn { "Pexels video ${video.id} has no usable mp4 file" }
