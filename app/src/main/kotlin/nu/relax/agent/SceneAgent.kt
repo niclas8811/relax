@@ -44,13 +44,14 @@ class SceneAgent(
     }
 
     suspend fun surprise(): RelaxScene {
-        val seed = MUSICAL_SEEDS.random()
-        logger.info { "musical seed (surprise): $seed" }
+        val musicSeed = MUSICAL_SEEDS.random()
+        val sceneSeed = SCENE_SEEDS.random()
+        logger.info { "surprise seeds — scene: $sceneSeed, music: $musicSeed" }
         val agent =
             AIAgent(
                 promptExecutor = executor,
                 llmModel = model,
-                systemPrompt = SURPRISE_PROMPT + musicSeedClause(seed),
+                systemPrompt = SURPRISE_PROMPT + sceneSeedClause(sceneSeed) + musicSeedClause(musicSeed),
                 temperature = 0.9,
             )
         val raw = agent.run("Hitta på en oväntad, avslappnande scen åt mig nu.")
@@ -61,6 +62,9 @@ class SceneAgent(
     private fun musicSeedClause(seed: String): String =
         "\n\nVIKTIGT för musicQuery denna gång: använd \"$seed\" som musikalisk stil/instrument. Bygg din musicQuery runt denna stil."
 
+    private fun sceneSeedClause(seed: String): String =
+        "\n\nVIKTIGT för denna scen: utgå från biomet/platsen \"$seed\". Bygg seedPrompt, imageQuery och videoQuery runt detta tema (men håll dig till naturkraven ovan)."
+
     private fun extractJson(raw: String): String {
         val trimmed = raw.trim()
         if (trimmed.startsWith("{")) return trimmed
@@ -70,6 +74,45 @@ class SceneAgent(
         return trimmed.substring(start, end + 1)
     }
 }
+
+private val SCENE_SEEDS =
+    listOf(
+        "alpine meadow at dusk",
+        "icelandic black sand coast",
+        "tuscan wheat hills in summer",
+        "namib desert dunes",
+        "patagonian glacier valley",
+        "mongolian steppe at sunrise",
+        "scottish highlands moor in mist",
+        "siberian tundra in autumn",
+        "new zealand fjord cliffs",
+        "norwegian fjord panorama",
+        "atacama salt flats at twilight",
+        "moroccan sahara sea of dunes",
+        "canadian boreal lakeshore",
+        "amazon river bend from above",
+        "savanna acacia at sunrise",
+        "finnish lake under midnight sun",
+        "swiss alps panorama in winter",
+        "california redwood ridge",
+        "arctic ice floe under low sun",
+        "volcanic crater landscape",
+        "mediterranean coastline cliffs",
+        "lavender fields of provence",
+        "japanese rice terrace valley",
+        "new mexico mesa at golden hour",
+        "scottish loch in still weather",
+        "estonian bog at dawn",
+        "gobi desert wide horizon",
+        "patagonian wind grassland",
+        "faroese cliff coast",
+        "sahel acacia plain at dusk",
+        "icelandic highland plateau",
+        "ranthambore dry forest plain",
+        "kamchatka volcano slope",
+        "norwegian heather plateau",
+        "great salt lake shore",
+    )
 
 private val MUSICAL_SEEDS =
     listOf(
