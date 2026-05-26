@@ -5,6 +5,8 @@ kotlin-logging = "8.0.01"
 kotlinter      = "5.4.2"
 ktor           = "3.4.1"
 logback        = "1.5.32"
+mockk          = "1.13.12"
+kotest         = "5.9.1"
 
 [libraries]
 koog-agents             = { module = "ai.koog:koog-agents",                              version.ref = "koog" }
@@ -24,9 +26,21 @@ ktor-server-status-pages       = { module = "io.ktor:ktor-server-status-pages", 
 ktor-server-html-builder       = { module = "io.ktor:ktor-server-html-builder",          version.ref = "ktor" }
 ktor-server-rate-limit         = { module = "io.ktor:ktor-server-rate-limit",            version.ref = "ktor" }
 logback                 = { module = "ch.qos.logback:logback-classic",                   version.ref = "logback" }
+mockk                   = { module = "io.mockk:mockk",                                   version.ref = "mockk" }
+kotest-junit5           = { module = "io.kotest:kotest-runner-junit5",                   version.ref = "kotest" }
+kotest-assertions       = { module = "io.kotest:kotest-assertions-core",                 version.ref = "kotest" }
+ktor-server-test-host   = { module = "io.ktor:ktor-server-test-host",                    version.ref = "ktor" }
+ktor-client-mock        = { module = "io.ktor:ktor-client-mock",                         version.ref = "ktor" }
 
 [bundles]
 koog = ["koog-agents", "koog-ktor", "koog-prompt-executor-llms-all"]
+test = [
+    "mockk",
+    "kotest-junit5",
+    "kotest-assertions",
+    "ktor-server-test-host",
+    "ktor-client-mock",
+]
 ktor-client = [
     "ktor-client-cio",
     "ktor-client-core",

@@ -12,6 +12,9 @@ dependencies {
     implementation(libs.bundles.koog)
 
     runtimeOnly(libs.logback)
+
+    testImplementation(libs.bundles.test)
+    testImplementation(kotlin("test"))
 }
 
 kotlin {
@@ -23,6 +26,10 @@ kotlin {
 
 application {
     mainClass.set("nu.relax.ApplicationKt")
+}
+
+tasks.withType<Test>().configureEach {
+    useJUnitPlatform()
 }
 
 tasks.shadowJar {
