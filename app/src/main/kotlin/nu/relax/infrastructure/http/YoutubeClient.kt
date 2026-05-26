@@ -3,14 +3,10 @@ package nu.relax.infrastructure.http
 import io.github.oshai.kotlinlogging.KotlinLogging
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
-import io.ktor.client.engine.cio.CIO
-import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.request.get
 import io.ktor.client.request.parameter
-import io.ktor.serialization.kotlinx.json.json
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.json.Json
 import nu.relax.YoutubeConfig
 
 private val logger = KotlinLogging.logger {}
@@ -22,13 +18,9 @@ data class YoutubeVideo(
 
 class YoutubeClient(
     private val config: YoutubeConfig,
+    httpClient: HttpClient? = null,
 ) {
-    private val http =
-        HttpClient(CIO) {
-            install(ContentNegotiation) {
-                json(Json { ignoreUnknownKeys = true })
-            }
-        }
+    private val http = httpClient ?: HttpClientFactory.create()
 
     suspend fun searchVideo(query: String): YoutubeVideo {
         val response: SearchResponse =
