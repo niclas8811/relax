@@ -6,10 +6,13 @@ import ai.koog.prompt.llm.LLMCapability
 import ai.koog.prompt.llm.LLMProvider
 import ai.koog.prompt.llm.LLModel
 import io.github.oshai.kotlinlogging.KotlinLogging
+import kotlinx.coroutines.delay
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import nu.relax.GrokConfig
 import nu.relax.domain.RelaxScene
+import kotlin.time.Duration.Companion.milliseconds
+
 
 private val logger = KotlinLogging.logger {}
 
@@ -41,7 +44,9 @@ class SceneAgent(
             )
         val raw = agent.run(userPrompt)
         logger.info { "scene raw response: ${raw.take(300)}" }
-        return Json.decodeFromString(RelaxScene.serializer(), extractJson(raw))
+        val scene = Json.decodeFromString(RelaxScene.serializer(), extractJson(raw))
+        validateScene(scene)
+        return scene
     }
 
     suspend fun surprise(): RelaxScene {
@@ -57,7 +62,9 @@ class SceneAgent(
             )
         val raw = agent.run("Hitta på en oväntad, avslappnande scen åt mig nu.")
         logger.info { "surprise raw response: ${raw.take(300)}" }
-        return Json.decodeFromString(RelaxScene.serializer(), extractJson(raw))
+        val scene = Json.decodeFromString(RelaxScene.serializer(), extractJson(raw))
+        validateScene(scene)
+        return scene
     }
 
     private fun musicSeedClause(seed: String): String =
@@ -71,9 +78,21 @@ class SceneAgent(
         if (trimmed.startsWith("{")) return trimmed
         val start = trimmed.indexOf("{")
         val end = trimmed.lastIndexOf("}")
-        require(start >= 0 && end > start) { "No JSON object found in response: $trimmed" }
+        if (start < 0 || end <= start) {
+            throw SceneGenerationException("No JSON object found in agent response")
+        }
         return trimmed.substring(start, end + 1)
     }
+
+    private fun validateScene(scene: RelaxScene) {
+        require(scene.imageQuery.isNotBlank()) { "imageQuery must not be blank" }
+        require(scene.videoQuery.isNotBlank()) { "videoQuery must not be blank" }
+        require(scene.musicQuery.isNotBlank()) { "musicQuery must not be blank" }
+        require(scene.mood.isNotBlank()) { "mood must not be blank" }
+        require(scene.poeticText.isNotBlank()) { "poeticText must not be blank" }
+    }
+
+    private class SceneGenerationException(message: String) : RuntimeException(message)
 }
 
 @Serializable
