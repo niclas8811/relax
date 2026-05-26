@@ -22,7 +22,7 @@ class YoutubeClient(
 ) {
     private val http = httpClient ?: HttpClientFactory.create()
 
-    suspend fun searchVideo(query: String): YoutubeVideo {
+    suspend fun searchVideo(query: String): YoutubeVideo = retry {
         val response: SearchResponse =
             http
                 .get("${config.baseUrl}/search") {
@@ -38,10 +38,10 @@ class YoutubeClient(
 
         if (response.items.isEmpty()) {
             logger.warn { "YouTube returned no results for '$query', using fallback" }
-            return FALLBACK
+            return@retry FALLBACK
         }
         val pick = response.items.random()
-        return YoutubeVideo(
+        YoutubeVideo(
             videoId = pick.id.videoId,
             title = pick.snippet.title,
         )

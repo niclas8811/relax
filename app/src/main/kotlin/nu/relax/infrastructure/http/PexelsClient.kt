@@ -30,10 +30,10 @@ class PexelsClient(
     private val recentIds = ArrayDeque<Long>(RECENT_CAPACITY)
     private val recentLock = Any()
 
-    suspend fun searchVideo(query: String): PexelsVideo? {
+    suspend fun searchVideo(query: String): PexelsVideo? = retry {
         if (config.apiKey.isBlank()) {
             logger.warn { "Pexels API key not configured, skipping" }
-            return null
+            return@retry null
         }
         val page = (1..3).random()
         var response = fetch(query, page)
@@ -44,7 +44,7 @@ class PexelsClient(
             }
             if (response == null || response.videos.isEmpty()) {
                 logger.warn { "Pexels returned no videos for '$query'" }
-                return null
+                return@retry null
             }
         }
         // Longer clips tend to be slower-paced. Rank by duration desc, then prefer
@@ -65,9 +65,9 @@ class PexelsClient(
         val file =
             pickBestFile(video.videoFiles) ?: run {
                 logger.warn { "Pexels video ${video.id} has no usable mp4 file" }
-                return null
+                return@retry null
             }
-        return PexelsVideo(
+        PexelsVideo(
             url = file.link,
             width = file.width ?: video.width,
             height = file.height ?: video.height,

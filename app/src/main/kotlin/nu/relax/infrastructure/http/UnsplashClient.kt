@@ -24,7 +24,7 @@ class UnsplashClient(
 ) {
     private val http = httpClient ?: HttpClientFactory.create()
 
-    suspend fun searchPhoto(query: String): UnsplashPhoto {
+    suspend fun searchPhoto(query: String): UnsplashPhoto = retry {
         val response: SearchResponse =
             http
                 .get("${config.baseUrl}/search/photos") {
@@ -38,9 +38,9 @@ class UnsplashClient(
         val first = response.results.firstOrNull()
         if (first == null) {
             logger.warn { "Unsplash returned no results for '$query', using fallback" }
-            return FALLBACK
+            return@retry FALLBACK
         }
-        return UnsplashPhoto(
+        UnsplashPhoto(
             url = first.urls.full,
             photographerName = first.user.name,
             photographerUrl = first.user.links.html,
