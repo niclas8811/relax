@@ -38,7 +38,7 @@ class SceneAgent(
             AIAgent(
                 promptExecutor = executor,
                 llmModel = model,
-                systemPrompt = SYSTEM_PROMPT + musicSeedClause(seed),
+                systemPrompt = SYSTEM_PROMPT + softMusicSeedClause(seed),
                 temperature = 0.4,
             )
         val raw = agent.run(userPrompt)
@@ -56,7 +56,7 @@ class SceneAgent(
             AIAgent(
                 promptExecutor = executor,
                 llmModel = model,
-                systemPrompt = SURPRISE_PROMPT + sceneSeedClause(sceneSeed) + musicSeedClause(musicSeed),
+                systemPrompt = SURPRISE_PROMPT + sceneSeedClause(sceneSeed) + hardMusicSeedClause(musicSeed),
                 temperature = 0.9,
             )
         val raw = agent.run("Hitta på en oväntad, avslappnande scen åt mig nu.")
@@ -66,8 +66,11 @@ class SceneAgent(
         return scene
     }
 
-    private fun musicSeedClause(seed: String): String =
+    private fun hardMusicSeedClause(seed: String): String =
         "\n\nVIKTIGT för musicQuery denna gång: använd \"$seed\" som musikalisk stil/instrument. Bygg din musicQuery runt denna stil."
+
+    private fun softMusicSeedClause(seed: String): String =
+        "\n\nLåt dig inspireras av \"$seed\" som musikalisk stil eller instrument. Prioritera stämningen från användarens beskrivning när du skapar musicQuery."
 
     private fun sceneSeedClause(seed: String): String =
         "\n\nVIKTIGT för denna scen: utgå från biomet/platsen \"$seed\". Bygg seedPrompt, imageQuery och videoQuery runt detta tema (men håll dig till naturkraven ovan)."
