@@ -72,8 +72,26 @@ fun Application.main() {
     }
 
     routing {
+        // Liveness — process is up. Always 200 if we can answer.
         get("/health") {
             call.respondText("OK")
+        }
+
+        // Readiness — required config keys are present (no secrets leaked).
+        get("/ready") {
+            val ready = listOf(
+                "grok" to props.grok.apiKey.isNotBlank(),
+                "youtube" to props.youtube.apiKey.isNotBlank(),
+                "pexels" to props.pexels.apiKey.isNotBlank(),
+                "unsplash" to props.unsplash.accessKey.isNotBlank(),
+            )
+            val allReady = ready.all { it.second }
+            if (allReady) {
+                call.respondText("ready")
+            } else {
+                val missing = ready.filter { !it.second }.joinToString { it.first }
+                call.respondText("not ready: missing $missing", status = HttpStatusCode.ServiceUnavailable)
+            }
         }
 
         get("/") {
