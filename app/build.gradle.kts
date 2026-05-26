@@ -30,7 +30,3 @@ tasks.shadowJar {
     isZip64 = true
     duplicatesStrategy = DuplicatesStrategy.INCLUDE
 }
-
-kotlinter {
-    ignoreFormatFailures = true
-}
