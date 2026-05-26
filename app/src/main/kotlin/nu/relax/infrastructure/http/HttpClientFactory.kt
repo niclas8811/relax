@@ -18,47 +18,48 @@ import kotlinx.serialization.json.Json
  * optional `httpClient` parameter on the individual *Client constructors.
  */
 object HttpClientFactory {
-
     fun create(
         baseUrl: String? = null,
         bearerToken: String? = null,
         apiKeyHeader: String? = null, // e.g. "Client-ID xxx" for Unsplash
         timeoutMs: Long = 30_000,
         installJson: Boolean = true,
-    ): HttpClient = HttpClient(CIO) {
-        install(HttpTimeout) {
-            requestTimeoutMillis = timeoutMs
-            connectTimeoutMillis = 15_000
-            socketTimeoutMillis = timeoutMs
-        }
-
-        if (installJson) {
-            install(ContentNegotiation) {
-                json(Json { ignoreUnknownKeys = true })
+    ): HttpClient =
+        HttpClient(CIO) {
+            install(HttpTimeout) {
+                requestTimeoutMillis = timeoutMs
+                connectTimeoutMillis = 15_000
+                socketTimeoutMillis = timeoutMs
             }
-        }
 
-        if (!baseUrl.isNullOrBlank()) {
-            defaultRequest {
-                url(baseUrl)
-            }
-        }
-
-        when {
-            !bearerToken.isNullOrBlank() -> {
-                defaultRequest {
-                    headers.append("Authorization", "Bearer $bearerToken")
-                    headers.append(HttpHeaders.ContentType, ContentType.Application.Json.toString())
+            if (installJson) {
+                install(ContentNegotiation) {
+                    json(Json { ignoreUnknownKeys = true })
                 }
             }
-            !apiKeyHeader.isNullOrBlank() -> {
+
+            if (!baseUrl.isNullOrBlank()) {
                 defaultRequest {
-                    headers.append("Authorization", apiKeyHeader)
-                    headers.append(HttpHeaders.ContentType, ContentType.Application.Json.toString())
+                    url(baseUrl)
+                }
+            }
+
+            when {
+                !bearerToken.isNullOrBlank() -> {
+                    defaultRequest {
+                        headers.append("Authorization", "Bearer $bearerToken")
+                        headers.append(HttpHeaders.ContentType, ContentType.Application.Json.toString())
+                    }
+                }
+
+                !apiKeyHeader.isNullOrBlank() -> {
+                    defaultRequest {
+                        headers.append("Authorization", apiKeyHeader)
+                        headers.append(HttpHeaders.ContentType, ContentType.Application.Json.toString())
+                    }
                 }
             }
         }
-    }
 
     /**
      * Convenience for the Grok/Koog agent path (very long timeouts).
@@ -66,9 +67,10 @@ object HttpClientFactory {
     fun createForAgent(
         baseUrl: String,
         bearerToken: String,
-    ): HttpClient = create(
-        baseUrl = baseUrl,
-        bearerToken = bearerToken,
-        timeoutMs = 180_000,
-    )
+    ): HttpClient =
+        create(
+            baseUrl = baseUrl,
+            bearerToken = bearerToken,
+            timeoutMs = 180_000,
+        )
 }

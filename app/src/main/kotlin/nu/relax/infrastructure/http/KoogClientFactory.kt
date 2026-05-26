@@ -10,10 +10,11 @@ import io.ktor.client.HttpClient
 import nu.relax.GrokConfig
 
 fun buildGrokExecutor(config: GrokConfig): MultiLLMPromptExecutor {
-    val ktorClient = HttpClientFactory.createForAgent(
-        baseUrl = config.baseUrl,
-        bearerToken = config.apiKey,
-    )
+    val ktorClient =
+        HttpClientFactory.createForAgent(
+            baseUrl = config.baseUrl,
+            bearerToken = config.apiKey,
+        )
     return MultiLLMPromptExecutor(
         OpenAILLMClient(
             settings = OpenAIClientSettings(baseUrl = config.baseUrl),

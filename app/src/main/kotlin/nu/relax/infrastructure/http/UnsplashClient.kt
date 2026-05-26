@@ -24,28 +24,29 @@ class UnsplashClient(
 ) {
     private val http = httpClient ?: HttpClientFactory.create()
 
-    suspend fun searchPhoto(query: String): UnsplashPhoto = retry {
-        val response: SearchResponse =
-            http
-                .get("${config.baseUrl}/search/photos") {
-                    parameter("query", query)
-                    parameter("orientation", "landscape")
-                    parameter("per_page", 1)
-                    header("Authorization", "Client-ID ${config.accessKey}")
-                    header("Accept-Version", "v1")
-                }.body()
+    suspend fun searchPhoto(query: String): UnsplashPhoto =
+        retry {
+            val response: SearchResponse =
+                http
+                    .get("${config.baseUrl}/search/photos") {
+                        parameter("query", query)
+                        parameter("orientation", "landscape")
+                        parameter("per_page", 1)
+                        header("Authorization", "Client-ID ${config.accessKey}")
+                        header("Accept-Version", "v1")
+                    }.body()
 
-        val first = response.results.firstOrNull()
-        if (first == null) {
-            logger.warn { "Unsplash returned no results for '$query', using fallback" }
-            return@retry FALLBACK
+            val first = response.results.firstOrNull()
+            if (first == null) {
+                logger.warn { "Unsplash returned no results for '$query', using fallback" }
+                return@retry FALLBACK
+            }
+            UnsplashPhoto(
+                url = first.urls.full,
+                photographerName = first.user.name,
+                photographerUrl = first.user.links.html,
+            )
         }
-        UnsplashPhoto(
-            url = first.urls.full,
-            photographerName = first.user.name,
-            photographerUrl = first.user.links.html,
-        )
-    }
 
     @Serializable
     private data class SearchResponse(

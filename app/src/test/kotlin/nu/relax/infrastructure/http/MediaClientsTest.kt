@@ -15,13 +15,15 @@ import nu.relax.YoutubeConfig
  * extraction (the immediate next step). That refactor will allow us to inject
  * a test HttpClient into all three media clients.
  */
-class MediaClientsTest : FunSpec({
+class MediaClientsTest :
+    FunSpec({
 
-    test("PexelsClient returns null immediately and gracefully when API key is blank") {
-        val client = PexelsClient(
-            PexelsConfig(apiKey = "", baseUrl = "https://example.com")
-        )
-        val video = client.searchVideo("quiet forest at dusk slow")
-        video.shouldBeNull()
-    }
-})
+        test("PexelsClient returns null immediately and gracefully when API key is blank") {
+            val client =
+                PexelsClient(
+                    PexelsConfig(apiKey = "", baseUrl = "https://example.com"),
+                )
+            val video = client.searchVideo("quiet forest at dusk slow")
+            video.shouldBeNull()
+        }
+    })

@@ -13,7 +13,6 @@ import nu.relax.GrokConfig
 import nu.relax.domain.RelaxScene
 import kotlin.time.Duration.Companion.milliseconds
 
-
 private val logger = KotlinLogging.logger {}
 
 class SceneAgent(
@@ -92,7 +91,9 @@ class SceneAgent(
         require(scene.poeticText.isNotBlank()) { "poeticText must not be blank" }
     }
 
-    private class SceneGenerationException(message: String) : RuntimeException(message)
+    private class SceneGenerationException(
+        message: String,
+    ) : RuntimeException(message)
 }
 
 @Serializable
@@ -102,10 +103,11 @@ private data class SeedsFile(
 )
 
 private val seeds: SeedsFile by lazy {
-    val text = SceneAgent::class.java.classLoader
-        .getResource("seeds.json")
-        ?.readText()
-        ?: error("seeds.json not found on classpath")
+    val text =
+        SceneAgent::class.java.classLoader
+            .getResource("seeds.json")
+            ?.readText()
+            ?: error("seeds.json not found on classpath")
     Json.decodeFromString(SeedsFile.serializer(), text)
 }
 

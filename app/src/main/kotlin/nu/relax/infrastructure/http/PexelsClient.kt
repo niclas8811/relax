@@ -30,52 +30,53 @@ class PexelsClient(
     private val recentIds = ArrayDeque<Long>(RECENT_CAPACITY)
     private val recentLock = Any()
 
-    suspend fun searchVideo(query: String): PexelsVideo? = retry {
-        if (config.apiKey.isBlank()) {
-            logger.warn { "Pexels API key not configured, skipping" }
-            return@retry null
-        }
-        val page = (1..3).random()
-        var response = fetch(query, page)
-        if (response == null || response.videos.isEmpty()) {
-            if (page != 1) {
-                logger.info { "Pexels page $page empty for '$query', retrying page 1" }
-                response = fetch(query, 1)
+    suspend fun searchVideo(query: String): PexelsVideo? =
+        retry {
+            if (config.apiKey.isBlank()) {
+                logger.warn { "Pexels API key not configured, skipping" }
+                return@retry null
             }
+            val page = (1..3).random()
+            var response = fetch(query, page)
             if (response == null || response.videos.isEmpty()) {
-                logger.warn { "Pexels returned no videos for '$query'" }
-                return@retry null
+                if (page != 1) {
+                    logger.info { "Pexels page $page empty for '$query', retrying page 1" }
+                    response = fetch(query, 1)
+                }
+                if (response == null || response.videos.isEmpty()) {
+                    logger.warn { "Pexels returned no videos for '$query'" }
+                    return@retry null
+                }
             }
-        }
-        // Longer clips tend to be slower-paced. Rank by duration desc, then prefer
-        // candidates we haven't shown recently. Falls back to top-3 if everything was recent.
-        val ranked = response.videos.sortedByDescending { it.duration }
-        val pool =
+            // Longer clips tend to be slower-paced. Rank by duration desc, then prefer
+            // candidates we haven't shown recently. Falls back to top-3 if everything was recent.
+            val ranked = response.videos.sortedByDescending { it.duration }
+            val pool =
+                synchronized(recentLock) {
+                    val fresh = ranked.filter { it.id !in recentIds }.take(5)
+                    fresh.ifEmpty { ranked.take(3) }
+                }
+            val video = pool.random()
             synchronized(recentLock) {
-                val fresh = ranked.filter { it.id !in recentIds }.take(5)
-                fresh.ifEmpty { ranked.take(3) }
+                recentIds.remove(video.id)
+                recentIds.addLast(video.id)
+                while (recentIds.size > RECENT_CAPACITY) recentIds.removeFirst()
             }
-        val video = pool.random()
-        synchronized(recentLock) {
-            recentIds.remove(video.id)
-            recentIds.addLast(video.id)
-            while (recentIds.size > RECENT_CAPACITY) recentIds.removeFirst()
+            logger.info { "Pexels picked video ${video.id} (${video.duration}s, page $page) for '$query'" }
+            val file =
+                pickBestFile(video.videoFiles) ?: run {
+                    logger.warn { "Pexels video ${video.id} has no usable mp4 file" }
+                    return@retry null
+                }
+            PexelsVideo(
+                url = file.link,
+                width = file.width ?: video.width,
+                height = file.height ?: video.height,
+                durationSeconds = video.duration,
+                photographerName = video.user.name,
+                photographerUrl = video.user.url,
+            )
         }
-        logger.info { "Pexels picked video ${video.id} (${video.duration}s, page $page) for '$query'" }
-        val file =
-            pickBestFile(video.videoFiles) ?: run {
-                logger.warn { "Pexels video ${video.id} has no usable mp4 file" }
-                return@retry null
-            }
-        PexelsVideo(
-            url = file.link,
-            width = file.width ?: video.width,
-            height = file.height ?: video.height,
-            durationSeconds = video.duration,
-            photographerName = video.user.name,
-            photographerUrl = video.user.url,
-        )
-    }
 
     private suspend fun fetch(
         query: String,

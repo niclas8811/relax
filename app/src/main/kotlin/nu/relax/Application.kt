@@ -79,12 +79,13 @@ fun Application.main() {
 
         // Readiness — required config keys are present (no secrets leaked).
         get("/ready") {
-            val ready = listOf(
-                "grok" to props.grok.apiKey.isNotBlank(),
-                "youtube" to props.youtube.apiKey.isNotBlank(),
-                "pexels" to props.pexels.apiKey.isNotBlank(),
-                "unsplash" to props.unsplash.accessKey.isNotBlank(),
-            )
+            val ready =
+                listOf(
+                    "grok" to props.grok.apiKey.isNotBlank(),
+                    "youtube" to props.youtube.apiKey.isNotBlank(),
+                    "pexels" to props.pexels.apiKey.isNotBlank(),
+                    "unsplash" to props.unsplash.accessKey.isNotBlank(),
+                )
             val allReady = ready.all { it.second }
             if (allReady) {
                 call.respondText("ready")

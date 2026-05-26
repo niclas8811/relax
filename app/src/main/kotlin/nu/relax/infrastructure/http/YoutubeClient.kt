@@ -22,30 +22,31 @@ class YoutubeClient(
 ) {
     private val http = httpClient ?: HttpClientFactory.create()
 
-    suspend fun searchVideo(query: String): YoutubeVideo = retry {
-        val response: SearchResponse =
-            http
-                .get("${config.baseUrl}/search") {
-                    parameter("part", "snippet")
-                    parameter("q", query)
-                    parameter("type", "video")
-                    parameter("videoEmbeddable", "true")
-                    parameter("videoDuration", "long")
-                    parameter("videoCategoryId", "10")
-                    parameter("maxResults", 15)
-                    parameter("key", config.apiKey)
-                }.body()
+    suspend fun searchVideo(query: String): YoutubeVideo =
+        retry {
+            val response: SearchResponse =
+                http
+                    .get("${config.baseUrl}/search") {
+                        parameter("part", "snippet")
+                        parameter("q", query)
+                        parameter("type", "video")
+                        parameter("videoEmbeddable", "true")
+                        parameter("videoDuration", "long")
+                        parameter("videoCategoryId", "10")
+                        parameter("maxResults", 15)
+                        parameter("key", config.apiKey)
+                    }.body()
 
-        if (response.items.isEmpty()) {
-            logger.warn { "YouTube returned no results for '$query', using fallback" }
-            return@retry FALLBACK
+            if (response.items.isEmpty()) {
+                logger.warn { "YouTube returned no results for '$query', using fallback" }
+                return@retry FALLBACK
+            }
+            val pick = response.items.random()
+            YoutubeVideo(
+                videoId = pick.id.videoId,
+                title = pick.snippet.title,
+            )
         }
-        val pick = response.items.random()
-        YoutubeVideo(
-            videoId = pick.id.videoId,
-            title = pick.snippet.title,
-        )
-    }
 
     @Serializable
     private data class SearchResponse(
