@@ -6,6 +6,7 @@ import ai.koog.prompt.llm.LLMCapability
 import ai.koog.prompt.llm.LLMProvider
 import ai.koog.prompt.llm.LLModel
 import io.github.oshai.kotlinlogging.KotlinLogging
+import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import nu.relax.GrokConfig
 import nu.relax.domain.RelaxScene
@@ -75,73 +76,22 @@ class SceneAgent(
     }
 }
 
-private val SCENE_SEEDS =
-    listOf(
-        "alpine meadow at dusk",
-        "icelandic black sand coast",
-        "tuscan wheat hills in summer",
-        "namib desert dunes",
-        "patagonian glacier valley",
-        "mongolian steppe at sunrise",
-        "scottish highlands moor in mist",
-        "siberian tundra in autumn",
-        "new zealand fjord cliffs",
-        "norwegian fjord panorama",
-        "atacama salt flats at twilight",
-        "moroccan sahara sea of dunes",
-        "canadian boreal lakeshore",
-        "amazon river bend from above",
-        "savanna acacia at sunrise",
-        "finnish lake under midnight sun",
-        "swiss alps panorama in winter",
-        "california redwood ridge",
-        "arctic ice floe under low sun",
-        "volcanic crater landscape",
-        "mediterranean coastline cliffs",
-        "lavender fields of provence",
-        "japanese rice terrace valley",
-        "new mexico mesa at golden hour",
-        "scottish loch in still weather",
-        "estonian bog at dawn",
-        "gobi desert wide horizon",
-        "patagonian wind grassland",
-        "faroese cliff coast",
-        "sahel acacia plain at dusk",
-        "icelandic highland plateau",
-        "ranthambore dry forest plain",
-        "kamchatka volcano slope",
-        "norwegian heather plateau",
-        "great salt lake shore",
-    )
+@Serializable
+private data class SeedsFile(
+    val sceneSeeds: List<String>,
+    val musicalSeeds: List<String>,
+)
 
-private val MUSICAL_SEEDS =
-    listOf(
-        "solo piano",
-        "classical guitar",
-        "celtic harp",
-        "string quartet",
-        "cello solo",
-        "violin minimalist",
-        "synth pads ambient",
-        "lo-fi beats chill",
-        "neoclassical piano",
-        "tibetan singing bowls",
-        "drone ambient",
-        "shakuhachi flute meditation",
-        "post-rock instrumental",
-        "ethereal choir",
-        "icelandic ambient",
-        "minimalist piano like Einaudi",
-        "jazz piano late night",
-        "ambient electronic Brian Eno",
-        "gregorian chant",
-        "film score cinematic strings",
-        "harp and flute meditation",
-        "japanese koto traditional",
-        "indian classical sitar",
-        "spanish classical guitar",
-        "scandinavian folk acoustic",
-    )
+private val seeds: SeedsFile by lazy {
+    val text = SceneAgent::class.java.classLoader
+        .getResource("seeds.json")
+        ?.readText()
+        ?: error("seeds.json not found on classpath")
+    Json.decodeFromString(SeedsFile.serializer(), text)
+}
+
+private val SCENE_SEEDS: List<String> get() = seeds.sceneSeeds
+private val MUSICAL_SEEDS: List<String> get() = seeds.musicalSeeds
 
 private val SYSTEM_PROMPT =
     """
