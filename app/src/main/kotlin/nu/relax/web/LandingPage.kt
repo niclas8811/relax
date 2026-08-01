@@ -12,18 +12,26 @@ import kotlinx.html.main
 import kotlinx.html.p
 import kotlinx.html.script
 import kotlinx.html.span
+import kotlinx.html.strong
 import kotlinx.html.textArea
 import kotlinx.html.unsafe
 
 fun HTML.landingPage() =
-    page("relax.nu", "landing") {
+    page("Captain's Rest · Captain's Cave", "landing") {
         main {
-            h1 { +"slappna av." }
+            p(classes = "brand") { +"Captain's Cave" }
+            h1 { +"släpp ankaret." }
+            p(classes = "tagline") {
+                +("En tyst vik, månljus och lugn sjö. Beskriv en plats — " +
+                    "vi seglar dig dit med stilla bild, video och instrumental musik.")
+            }
             form(action = "/relax", method = FormMethod.post) {
                 id = "relax-form"
                 textArea {
                     name = "prompt"
-                    attributes["placeholder"] = "Beskriv en miljö du vill befinna dig i… (Enter för att åka, Shift+Enter för ny rad)"
+                    attributes["placeholder"] =
+                        "Beskriv en miljö du vill befinna dig i… " +
+                            "(Enter för att kasta loss, Shift+Enter för ny rad)"
                     attributes["required"] = "required"
                     attributes["autofocus"] = "autofocus"
                     attributes["rows"] = "3"
@@ -31,23 +39,25 @@ fun HTML.landingPage() =
                 div(classes = "actions") {
                     button(type = ButtonType.submit) {
                         id = "relax-submit"
-                        span(classes = "label") { +"för mig dit" }
+                        span(classes = "label") { +"sätt segel" }
                         span(classes = "spinner") {}
                     }
                     button(type = ButtonType.button, classes = "secondary") {
                         id = "relax-surprise"
-                        +"överraska mig"
+                        +"okänd kurs"
                     }
                 }
             }
             p(classes = "hint") {
-                +"Tips: Sarek med vatten och stora vidder · snorkling på Maldiverna · regnskog vid gryning"
+                strong { +"Tips: " }
+                +("bioluminiscent vik · lugn karibisk lagun · regnskog vid gryning · " +
+                    "månljus över öppet hav · snorkling bland korall")
             }
             div(classes = "loading-overlay") {
                 id = "loading-overlay"
                 div(classes = "loading-card") {
                     div(classes = "spinner spinner-large") {}
-                    p { +"hittar en plats åt dig…" }
+                    p { +"letar upp en vik åt dig…" }
                 }
             }
             script {

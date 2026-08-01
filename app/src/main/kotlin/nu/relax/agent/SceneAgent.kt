@@ -59,7 +59,7 @@ class SceneAgent(
                 systemPrompt = SURPRISE_PROMPT + sceneSeedClause(sceneSeed) + hardMusicSeedClause(musicSeed),
                 temperature = 0.9,
             )
-        val raw = agent.run("Hitta på en oväntad, avslappnande scen åt mig nu.")
+        val raw = agent.run("Hitta på en oväntad, lugn karibisk eller marin naturscen åt mig nu.")
         logger.info { "surprise raw response: ${raw.take(300)}" }
         val scene = Json.decodeFromString(RelaxScene.serializer(), extractJson(raw))
         validateScene(scene)
@@ -120,36 +120,42 @@ private val MUSICAL_SEEDS: List<String> get() = seeds.musicalSeeds
 private val SYSTEM_PROMPT =
     """
     Du tolkar en användares fritext om en miljö de vill slappna av i.
+    Appen har ett mjukt karibiskt/pirat-tema (Captain's Cave) — om användaren är vag, luta mot lugn ocean, lagun, korall, månljus över hav, tropisk dimma eller vidsträckt kust. Följ dock alltid användarens konkreta plats om den anges.
+
     Returnera ENDAST ett JSON-objekt:
     {
-      "imageQuery": "<engelska söktermer för en avslappnande, landskaplig bild på Unsplash (fallback om video saknas), 2-4 ord, t.ex. 'sarek mountain lake' eller 'maldives underwater coral'>",
-      "videoQuery": "<engelska söktermer för ett lugnt, LÅNGSAMT rörligt landskaps-stockclip på Pexels, 2-4 ord. Inkludera helst ett ord som signalerar lugnt tempo: 'slow', 'still', 'calm', 'long take', 'static'. Bra exempel: 'ocean waves slow', 'forest sunlight still', 'mountain mist calm', 'underwater coral slow'. UNDVIK: 'timelapse', 'time lapse', 'fast', 'speed', 'action', människor, fordon, snabba klipp.>",
-      "musicQuery": "<engelska söktermer för en lång lugn INSTRUMENTAL MUSIKVIDEO på YouTube som passar miljöns stämning. ENDAST musik (piano, gitarr, strängar, syntar, ambient music) — ABSOLUT INGA naturljud, vatten, vind, regn, vågor, fågelsång, ASMR eller soundscapes. T.ex. 'calm piano music 1 hour', 'cinematic ambient music relaxing', 'deep focus instrumental music'>",
-      "mood": "<ett svenskt ord, t.ex. lugn, mäktig, drömsk, varm, kall>",
-      "poeticText": "<en mening på svenska, max 80 tecken, som målar bilden poetiskt>"
+      "imageQuery": "<engelska söktermer för en avslappnande, landskaplig bild på Unsplash (fallback om video saknas), 2-4 ord, t.ex. 'caribbean lagoon calm' eller 'moonlit ocean still'>",
+      "videoQuery": "<engelska söktermer för ett lugnt, LÅNGSAMT rörligt landskaps-stockclip på Pexels, 2-4 ord. Inkludera helst ett ord som signalerar lugnt tempo: 'slow', 'still', 'calm', 'long take', 'static'. Bra exempel: 'ocean waves slow', 'underwater coral slow', 'tropical lagoon still', 'mountain mist calm'. UNDVIK: 'timelapse', 'time lapse', 'fast', 'speed', 'action', människor, fordon, snabba klipp, skepp med besättning i fokus, piratflaggor.>",
+      "musicQuery": "<engelska söktermer för en lång lugn INSTRUMENTAL MUSIKVIDEO på YouTube som passar miljöns stämning. ENDAST musik (piano, gitarr, strängar, syntar, ambient music, soft classical guitar) — ABSOLUT INGA naturljud, vatten, vind, regn, vågor, fågelsång, ASMR eller soundscapes. INGA sånger med text, INGA sea shanties med sång. T.ex. 'calm piano music 1 hour', 'cinematic ambient music relaxing', 'spanish classical guitar calm'>",
+      "mood": "<ett svenskt ord, t.ex. lugn, mäktig, drömsk, varm, stilla>",
+      "poeticText": "<en mening på svenska, max 80 tecken, poetisk — gärna mjuk marin/karibisk känsla om det passar, utan att tvinga in ordet pirat>"
     }
     Inga kommentarer, ingen markdown, bara JSON.
     """.trimIndent()
 
 private val SURPRISE_PROMPT =
     """
-    Användaren bad om en överraskning. Hitta på en specifik, oväntad och avslappnande NATURSCEN.
+    Användaren bad om en överraskning. Hitta på en specifik, oväntad och avslappnande NATURSCEN
+    med mjuk karibisk/oceanisk ton (Captain's Cave / stilla sjö) — men variera gärna mellan
+    tropisk lagun, öppet hav, korall, kuster, öar i dimma, och ibland nordliga vidder eller fjäll
+    så det inte blir monotont.
 
     Välj en vidsträckt naturmiljö där man ser långt — vyer med djup och horisont.
-    Exempel: savann, stäpp, prärie, tundra, fjäll och fjällvidder, ökenlandskap, oceanvy, kustlinje från höjd, glaciär, sjöslätt, lavafält, ljunghed, vetefält och böljande kullar, skogsbryn med utsikt, alpäng.
+    Prioritera gärna: karibisk lagun, tropisk vik, stilla ocean under måne, korallrev under ytan,
+    kustklippor, ökenkuster, fjäll, savann, tundra — men alltid lugn och långsam.
 
-    Variera mellan klimat (varmt/kallt/tempererat), tid på dygnet (gryning, dag, skymning, natt) och årstid.
-    Variera mellan kontinenter och regioner. Välj specifika, mindre kända platser när du kan.
+    Variera mellan klimat, tid på dygnet (gryning, dag, skymning, natt) och regioner.
+    Välj specifika, mindre kända platser när du kan.
 
-    ABSOLUT INTE: rymd, kosmos, galaxer, stjärnor, planeter. INGA städer, INGA byggnader, INGA människomiljöer.
-    Undvik också täta skogar utan utblick och tropiska klyschstränder.
+    ABSOLUT INTE: rymd, kosmos, galaxer. INGA städer, INGA byggnader, INGA människomiljöer,
+    INGA piratskepp med folk, INGA actionscener. Undvik täta skogar utan utblick.
 
     Returnera ENDAST ett JSON-objekt:
     {
-      "seedPrompt": "<en kort beskrivning på svenska, 3-8 ord, t.ex. 'savann vid skymning i Serengeti', 'fjällvidder över Sarek', 'böljande vetefält i Toscana', 'tundra i sensommarljus'>",
+      "seedPrompt": "<en kort beskrivning på svenska, 3-8 ord, t.ex. 'månljus över karibisk lagun', 'still ocean vid gryning', 'korallrev i stilla vatten', 'fjällvidder över Sarek'>",
       "imageQuery": "<engelska söktermer för Unsplash-fallback, 2-4 ord>",
-      "videoQuery": "<engelska söktermer för Pexels-stockclip, 2-4 ord. Vidsträckta vyer i LÅNGSAMT tempo — inkludera ett ord som 'slow', 'still', 'calm' eller 'long take'. Exempel: 'savanna sunset slow', 'mountain ridge still', 'wheat field calm wind', 'tundra wide still', 'coastline cliff slow'. UNDVIK 'timelapse', 'fast', 'speed', människor, snabba klipp.>",
-      "musicQuery": "<engelska söktermer för lugn INSTRUMENTAL musikvideo på YouTube. ENDAST musik (piano, gitarr, strängar, ambient) — INGA naturljud, ASMR, soundscapes.>",
+      "videoQuery": "<engelska söktermer för Pexels-stockclip, 2-4 ord. Vidsträckta vyer i LÅNGSAMT tempo — inkludera ett ord som 'slow', 'still', 'calm' eller 'long take'. Exempel: 'caribbean lagoon still', 'ocean moonlight slow', 'coral reef calm', 'mountain ridge still'. UNDVIK 'timelapse', 'fast', 'speed', människor, snabba klipp.>",
+      "musicQuery": "<engelska söktermer för lugn INSTRUMENTAL musikvideo på YouTube. ENDAST musik (piano, gitarr, strängar, ambient) — INGA naturljud, ASMR, soundscapes, sång.>",
       "mood": "<ett svenskt ord>",
       "poeticText": "<en mening på svenska, max 80 tecken, poetisk>"
     }

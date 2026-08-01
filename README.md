@@ -1,10 +1,10 @@
-# relax.nu
+# Captain's Rest (relax.captainscave.com)
 
-> slappna av.
+> släpp ankaret.
 
-A minimalist, self-contained web app that creates deeply calming, AI-curated immersive nature experiences.
+A calm, self-contained web app in the **Captain's Cave** family: AI-curated immersive nature scenes with a soft Caribbean / pirate-cove mood.
 
-You describe a place (or ask for a surprise). An AI agent crafts a poetic scene and precise queries for slow landscape video, photo, and purely instrumental ambient music. The result is a full-bleed sanctuary: cross-fading video or gentle kenburns photo, Swedish poetry, and music that starts hidden so nothing distracts from the calm.
+You describe a place (or ask for an unknown course). An AI agent crafts a poetic scene and precise queries for slow landscape video, photo, and purely instrumental ambient music. The result is a full-bleed sanctuary: cross-fading video or gentle kenburns photo, Swedish poetry, and music that starts hidden so nothing distracts from the calm.
 
 No frameworks. No third-party UI chrome. No noise. Just presence.
 
@@ -66,11 +66,11 @@ docker run --env-file .env -p 8080:8080 relax
 
 ## Using the app
 
-- Type a place or mood in Swedish (or English): `Sarek vid skymning`, `dimma över fjällsjö`, `still hav vid solnedgång`
-- Press Enter or the button — the world fades in.
-- "överraska mig" gives you one of many carefully chosen wide vistas + a fresh musical style.
+- Type a place or mood in Swedish (or English): `bioluminiscent vik`, `månljus över lagun`, `Sarek vid skymning`
+- Press Enter or **sätt segel** — the world fades in.
+- **okänd kurs** gives you one of many carefully chosen wide vistas (often oceanic/Caribbean) + a fresh musical style.
 - In the experience: music player is tucked away (♪). Click it if you want controls.
-- "någon annanstans" returns you gently to the start.
+- **ny kurs** returns you gently to the start.
 
 ## Architecture (high level)
 

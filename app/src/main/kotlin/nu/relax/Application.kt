@@ -66,7 +66,7 @@ fun Application.main() {
         }
         status(HttpStatusCode.TooManyRequests) { call, status ->
             call.respondHtml(status) {
-                errorPage("Vänta en stund — för många försök på kort tid.")
+                errorPage("Lugna farvatten — vänta en stund, för många försök på kort tid.")
             }
         }
     }

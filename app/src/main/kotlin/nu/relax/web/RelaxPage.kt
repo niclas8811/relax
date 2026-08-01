@@ -30,7 +30,7 @@ fun HTML.relaxPage(
     pexelsVideo: PexelsVideo?,
     photo: UnsplashPhoto?,
     music: YoutubeVideo,
-) = page(scene.poeticText.ifBlank { "relax.nu" }, "immersive") {
+) = page(scene.poeticText.ifBlank { "Captain's Rest" }, "immersive") {
     if (pexelsVideo != null) {
         div(classes = "bg-video") {
             video(classes = "bg bg-a") {
@@ -78,25 +78,25 @@ fun HTML.relaxPage(
         }
     }
     div(classes = "caption") {
-        span(classes = "inspiration") { +"inspirerad av: “${truncate(prompt, 90)}”" }
+        span(classes = "inspiration") { +"kurs mot: “${truncate(prompt, 90)}”" }
         span(classes = "poetic") { +scene.poeticText }
         span(classes = "credit") {
             if (pexelsVideo != null) {
                 +"Video: "
-                a(href = "${pexelsVideo.photographerUrl}?utm_source=relax_nu&utm_medium=referral") {
+                a(href = "${pexelsVideo.photographerUrl}?utm_source=captains_rest&utm_medium=referral") {
                     +pexelsVideo.photographerName
                 }
                 +" / Pexels"
             } else if (photo != null) {
                 +"Foto: "
-                a(href = "${photo.photographerUrl}?utm_source=relax_nu&utm_medium=referral") {
+                a(href = "${photo.photographerUrl}?utm_source=captains_rest&utm_medium=referral") {
                     +photo.photographerName
                 }
                 +" / Unsplash"
             }
         }
     }
-    a(href = "/", classes = "again") { +"någon annanstans" }
+    a(href = "/", classes = "again") { +"ny kurs" }
     script {
         unsafe {
             +"""
