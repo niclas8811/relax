@@ -236,6 +236,10 @@ body.immersive { background: #000; overflow: hidden; }
 }
 """
 
+private const val SITE_ORIGIN = "https://relax.captainscave.com"
+private const val SITE_DESCRIPTION =
+    "Captain's Rest — lugna karibiska scener från Captain's Cave. AI-kuraterad video, foto och ambient musik."
+
 fun HTML.page(
     pageTitle: String,
     bodyClass: String,
@@ -245,10 +249,15 @@ fun HTML.page(
     head {
         meta(charset = "utf-8")
         meta(name = "viewport", content = "width=device-width, initial-scale=1")
+        meta(name = "description", content = SITE_DESCRIPTION)
+        meta(name = "robots", content = "index, follow")
+        meta(name = "theme-color", content = "#060d18")
+        meta(name = "author", content = "Captain's Cave")
         meta(
-            name = "description",
-            content = "Captain's Rest — lugna karibiska scener från Captain's Cave. AI-kuraterad video, foto och ambient musik.",
+            name = "keywords",
+            content = "Captain's Rest, Captain's Cave, avslappning, ambient, naturscener, karibisk stämning",
         )
+        link(rel = "canonical", href = "$SITE_ORIGIN/")
         title(pageTitle)
         link(rel = "icon", href = "data:,")
         link(
@@ -256,6 +265,36 @@ fun HTML.page(
             href = "https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Source+Sans+3:wght@400;500;600&display=swap",
         )
         style { unsafe { +CSS } }
+        // OG/Twitter + JSON-LD via raw HTML (kotlinx.html meta() has no property=)
+        unsafe {
+            +"""
+            <meta property="og:type" content="website">
+            <meta property="og:locale" content="sv_SE">
+            <meta property="og:site_name" content="Captain's Rest">
+            <meta property="og:url" content="$SITE_ORIGIN/">
+            <meta property="og:title" content="${pageTitle.replace("\"", "&quot;")}">
+            <meta property="og:description" content="$SITE_DESCRIPTION">
+            <meta name="twitter:card" content="summary">
+            <meta name="twitter:title" content="${pageTitle.replace("\"", "&quot;")}">
+            <meta name="twitter:description" content="$SITE_DESCRIPTION">
+            <script type="application/ld+json">
+            {
+              "@context": "https://schema.org",
+              "@type": "WebApplication",
+              "name": "Captain's Rest",
+              "url": "$SITE_ORIGIN/",
+              "description": "$SITE_DESCRIPTION",
+              "applicationCategory": "LifestyleApplication",
+              "inLanguage": "sv",
+              "isPartOf": {
+                "@type": "WebSite",
+                "name": "Captain's Cave",
+                "url": "https://captainscave.com/"
+              }
+            }
+            </script>
+            """.trimIndent()
+        }
     }
     body(classes = bodyClass) {
         block()

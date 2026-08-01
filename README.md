@@ -64,6 +64,15 @@ docker build -t relax .
 docker run --env-file .env -p 8080:8080 relax
 ```
 
+## SEO
+
+Public crawler endpoints (canonical host `relax.captainscave.com`):
+
+- `GET /robots.txt`
+- `GET /sitemap.xml`
+
+Landing page head includes description, canonical, Open Graph, and JSON-LD. Ops/GSC checklist: see `k3s-infra/captainscave/SEO-GSC.md`.
+
 ## Using the app
 
 - Type a place or mood in Swedish (or English): `bioluminiscent vik`, `månljus över lagun`, `Sarek vid skymning`

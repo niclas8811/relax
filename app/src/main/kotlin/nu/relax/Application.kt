@@ -1,6 +1,7 @@
 package nu.relax
 
 import io.github.oshai.kotlinlogging.KotlinLogging
+import io.ktor.http.ContentType
 import io.ktor.http.HttpStatusCode
 import io.ktor.serialization.kotlinx.json.json
 import io.ktor.server.application.Application
@@ -30,6 +31,31 @@ import nu.relax.web.errorPage
 import nu.relax.web.landingPage
 import nu.relax.web.relaxPage
 import kotlin.time.Duration.Companion.minutes
+
+private const val PUBLIC_ORIGIN = "https://relax.captainscave.com"
+
+private val ROBOTS_TXT =
+    """
+    |User-agent: *
+    |Allow: /
+    |Disallow: /health
+    |Disallow: /ready
+    |Disallow: /relax
+    |
+    |Sitemap: $PUBLIC_ORIGIN/sitemap.xml
+    """.trimMargin()
+
+private val SITEMAP_XML =
+    """
+    |<?xml version="1.0" encoding="UTF-8"?>
+    |<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+    |  <url>
+    |    <loc>$PUBLIC_ORIGIN/</loc>
+    |    <changefreq>weekly</changefreq>
+    |    <priority>1.0</priority>
+    |  </url>
+    |</urlset>
+    """.trimMargin()
 
 private val logger = KotlinLogging.logger {}
 
@@ -93,6 +119,14 @@ fun Application.main() {
                 val missing = ready.filter { !it.second }.joinToString { it.first }
                 call.respondText("not ready: missing $missing", status = HttpStatusCode.ServiceUnavailable)
             }
+        }
+
+        get("/robots.txt") {
+            call.respondText(ROBOTS_TXT, ContentType.Text.Plain)
+        }
+
+        get("/sitemap.xml") {
+            call.respondText(SITEMAP_XML, ContentType.Application.Xml)
         }
 
         get("/") {
