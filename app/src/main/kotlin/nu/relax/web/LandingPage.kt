@@ -22,8 +22,10 @@ fun HTML.landingPage() =
             p(classes = "brand") { +"Captain's Cave" }
             h1 { +"släpp ankaret." }
             p(classes = "tagline") {
-                +("En tyst vik, månljus och lugn sjö. Beskriv en plats — " +
-                    "vi seglar dig dit med stilla bild, video och instrumental musik.")
+                +(
+                    "En tyst vik, månljus och lugn sjö. Beskriv en plats — " +
+                        "vi seglar dig dit med stilla bild, video och instrumental musik."
+                )
             }
             form(action = "/relax", method = FormMethod.post) {
                 id = "relax-form"
@@ -31,7 +33,7 @@ fun HTML.landingPage() =
                     name = "prompt"
                     attributes["placeholder"] =
                         "Beskriv en miljö du vill befinna dig i… " +
-                            "(Enter för att kasta loss, Shift+Enter för ny rad)"
+                        "(Enter för att kasta loss, Shift+Enter för ny rad)"
                     attributes["required"] = "required"
                     attributes["autofocus"] = "autofocus"
                     attributes["rows"] = "3"
@@ -50,8 +52,10 @@ fun HTML.landingPage() =
             }
             p(classes = "hint") {
                 strong { +"Tips: " }
-                +("bioluminiscent vik · lugn karibisk lagun · regnskog vid gryning · " +
-                    "månljus över öppet hav · snorkling bland korall")
+                +(
+                    "bioluminiscent vik · lugn karibisk lagun · regnskog vid gryning · " +
+                        "månljus över öppet hav · snorkling bland korall"
+                )
             }
             div(classes = "loading-overlay") {
                 id = "loading-overlay"
