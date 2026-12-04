@@ -267,33 +267,35 @@ fun HTML.page(
         style { unsafe { +CSS } }
         // OG/Twitter + JSON-LD via raw HTML (kotlinx.html meta() has no property=)
         unsafe {
-            +"""
-            <meta property="og:type" content="website">
-            <meta property="og:locale" content="sv_SE">
-            <meta property="og:site_name" content="Captain's Rest">
-            <meta property="og:url" content="$SITE_ORIGIN/">
-            <meta property="og:title" content="${pageTitle.replace("\"", "&quot;")}">
-            <meta property="og:description" content="$SITE_DESCRIPTION">
-            <meta name="twitter:card" content="summary">
-            <meta name="twitter:title" content="${pageTitle.replace("\"", "&quot;")}">
-            <meta name="twitter:description" content="$SITE_DESCRIPTION">
-            <script type="application/ld+json">
-            {
-              "@context": "https://schema.org",
-              "@type": "WebApplication",
-              "name": "Captain's Rest",
-              "url": "$SITE_ORIGIN/",
-              "description": "$SITE_DESCRIPTION",
-              "applicationCategory": "LifestyleApplication",
-              "inLanguage": "sv",
-              "isPartOf": {
-                "@type": "WebSite",
-                "name": "Captain's Cave",
-                "url": "https://captainscave.com/"
-              }
-            }
-            </script>
-            """.trimIndent()
+            +(
+                """
+                <meta property="og:type" content="website">
+                <meta property="og:locale" content="sv_SE">
+                <meta property="og:site_name" content="Captain's Rest">
+                <meta property="og:url" content="$SITE_ORIGIN/">
+                <meta property="og:title" content="${pageTitle.replace("\"", "&quot;")}">
+                <meta property="og:description" content="$SITE_DESCRIPTION">
+                <meta name="twitter:card" content="summary">
+                <meta name="twitter:title" content="${pageTitle.replace("\"", "&quot;")}">
+                <meta name="twitter:description" content="$SITE_DESCRIPTION">
+                <script type="application/ld+json">
+                {
+                  "@context": "https://schema.org",
+                  "@type": "WebApplication",
+                  "name": "Captain's Rest",
+                  "url": "$SITE_ORIGIN/",
+                  "description": "$SITE_DESCRIPTION",
+                  "applicationCategory": "LifestyleApplication",
+                  "inLanguage": "sv",
+                  "isPartOf": {
+                    "@type": "WebSite",
+                    "name": "Captain's Cave",
+                    "url": "https://captainscave.com/"
+                  }
+                }
+                </script>
+                """.trimIndent()
+            )
         }
     }
     body(classes = bodyClass) {
