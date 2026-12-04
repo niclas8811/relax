@@ -1,5 +1,5 @@
 [versions]
-koog           = "0.8.0"
+koog           = "1.4.0"
 kotlin         = "2.5.0"
 kotlin-logging = "8.0.7"
 kotlinter      = "5.7.0"
@@ -10,8 +10,7 @@ kotest         = "5.9.1"
 
 [libraries]
 koog-agents             = { module = "ai.koog:koog-agents",                              version.ref = "koog" }
-koog-ktor               = { module = "ai.koog:koog-ktor",                                version.ref = "koog" }
-koog-prompt-executor-llms-all = { module = "ai.koog:prompt-executor-llms-all",           version.ref = "koog" }
+koog-http-client-ktor   = { module = "ai.koog:http-client-ktor",                         version.ref = "koog" }
 kotlin-logging          = { module = "io.github.oshai:kotlin-logging-jvm",               version.ref = "kotlin-logging" }
 ktor-client-cio         = { module = "io.ktor:ktor-client-cio",                          version.ref = "ktor" }
 ktor-client-content-negotiation = { module = "io.ktor:ktor-client-content-negotiation",  version.ref = "ktor" }
@@ -33,7 +32,7 @@ ktor-server-test-host   = { module = "io.ktor:ktor-server-test-host",           
 ktor-client-mock        = { module = "io.ktor:ktor-client-mock",                         version.ref = "ktor" }
 
 [bundles]
-koog = ["koog-agents", "koog-ktor", "koog-prompt-executor-llms-all"]
+koog = ["koog-agents", "koog-http-client-ktor"]
 test = [
     "mockk",
     "kotest-junit5",

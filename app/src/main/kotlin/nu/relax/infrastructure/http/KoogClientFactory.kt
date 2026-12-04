@@ -6,14 +6,22 @@ import ai.koog.prompt.executor.clients.openai.OpenAIClientSettings
 import ai.koog.prompt.executor.clients.openai.OpenAILLMClient
 import ai.koog.prompt.executor.llms.MultiLLMPromptExecutor
 import io.github.oshai.kotlinlogging.KotlinLogging
-import io.ktor.client.HttpClient
+import io.ktor.client.engine.HttpClientEngine
 import nu.relax.GrokConfig
 
-fun buildGrokExecutor(config: GrokConfig): MultiLLMPromptExecutor {
+/**
+ * Builds the Koog prompt executor for xAI/Grok (OpenAI-compatible Chat Completions).
+ * [engine] is only for tests (e.g. Ktor MockEngine); production uses CIO.
+ */
+fun buildGrokExecutor(
+    config: GrokConfig,
+    engine: HttpClientEngine? = null,
+): MultiLLMPromptExecutor {
     val ktorClient =
         HttpClientFactory.createForAgent(
             baseUrl = config.baseUrl,
             bearerToken = config.apiKey,
+            engine = engine,
         )
     return MultiLLMPromptExecutor(
         OpenAILLMClient(

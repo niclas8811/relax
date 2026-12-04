@@ -1,6 +1,8 @@
 package nu.relax.infrastructure.http
 
 import io.ktor.client.HttpClient
+import io.ktor.client.HttpClientConfig
+import io.ktor.client.engine.HttpClientEngine
 import io.ktor.client.engine.cio.CIO
 import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
@@ -24,8 +26,9 @@ object HttpClientFactory {
         apiKeyHeader: String? = null, // e.g. "Client-ID xxx" for Unsplash
         timeoutMs: Long = 30_000,
         installJson: Boolean = true,
-    ): HttpClient =
-        HttpClient(CIO) {
+        engine: HttpClientEngine? = null, // tests inject a MockEngine
+    ): HttpClient {
+        val configure: HttpClientConfig<*>.() -> Unit = {
             install(HttpTimeout) {
                 requestTimeoutMillis = timeoutMs
                 connectTimeoutMillis = 15_000
@@ -60,6 +63,8 @@ object HttpClientFactory {
                 }
             }
         }
+        return if (engine != null) HttpClient(engine, configure) else HttpClient(CIO, configure)
+    }
 
     /**
      * Convenience for the Grok/Koog agent path (very long timeouts).
@@ -67,10 +72,12 @@ object HttpClientFactory {
     fun createForAgent(
         baseUrl: String,
         bearerToken: String,
+        engine: HttpClientEngine? = null,
     ): HttpClient =
         create(
             baseUrl = baseUrl,
             bearerToken = bearerToken,
             timeoutMs = 180_000,
+            engine = engine,
         )
 }
