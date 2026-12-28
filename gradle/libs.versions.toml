@@ -1,12 +1,12 @@
 [versions]
-koog           = "1.4.0"
+koog           = "1.5.0"
 kotlin         = "2.5.0"
 kotlin-logging = "8.0.7"
 kotlinter      = "5.7.0"
-ktor           = "3.6.2"
-logback        = "1.6.8"
+ktor           = "3.6.3"
+logback        = "1.6.10"
 mockk          = "1.14.13"
-kotest         = "6.2.7"
+kotest         = "6.3.0"
 
 [libraries]
 koog-agents             = { module = "ai.koog:koog-agents",                              version.ref = "koog" }
