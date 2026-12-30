@@ -19,8 +19,10 @@ import io.ktor.server.response.respondText
 import io.ktor.server.routing.get
 import io.ktor.server.routing.post
 import io.ktor.server.routing.routing
+import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.json.Json
 import nu.relax.agent.SceneAgent
+import nu.relax.domain.RelaxScene
 import nu.relax.infrastructure.cache.CachedScene
 import nu.relax.infrastructure.cache.SceneCache
 import nu.relax.infrastructure.http.PexelsClient
@@ -64,6 +66,7 @@ fun main(args: Array<String>) = EngineMain.main(args)
 @Suppress("unused")
 fun Application.main() {
     val props = loadProperties()
+    LogRedactor.register(props)
 
     val grokExecutor = buildGrokExecutor(props.grok)
     val sceneAgent = SceneAgent(grokExecutor, props.grok)
@@ -88,7 +91,9 @@ fun Application.main() {
     install(StatusPages) {
         exception<Throwable> { call, cause ->
             logger.error(cause) { "unhandled: ${cause.message}" }
-            call.respondHtml(HttpStatusCode.InternalServerError) { errorPage(cause.message) }
+            call.respondHtml(HttpStatusCode.InternalServerError) {
+                errorPage("Vi kunde tyvärr inte skapa din scen just nu. Försök igen om en stund.")
+            }
         }
         status(HttpStatusCode.TooManyRequests) { call, status ->
             call.respondHtml(status) {
@@ -147,10 +152,7 @@ fun Application.main() {
                         val scene = sceneAgent.surprise()
                         logger.info { "surprise scene: $scene" }
                         val displayPrompt = scene.seedPrompt?.takeIf { it.isNotBlank() } ?: "en slumpartad idé"
-                        val pexelsVideo = pexels.searchVideo(scene.videoQuery)
-                        val photo = if (pexelsVideo == null) unsplash.searchPhoto(scene.imageQuery) else null
-                        val music = youtube.searchVideo(scene.musicQuery)
-                        CachedScene(displayPrompt, scene, pexelsVideo, photo, music)
+                        buildScene(displayPrompt, scene, pexels, unsplash, youtube)
                     } else {
                         val cached = sceneCache.get(userPrompt)
                         if (cached != null) {
@@ -159,16 +161,10 @@ fun Application.main() {
                         } else {
                             val scene = sceneAgent.describe(userPrompt)
                             logger.info { "scene: $scene" }
-                            val pexelsVideo = pexels.searchVideo(scene.videoQuery)
-                            val photo =
-                                if (pexelsVideo == null) {
-                                    unsplash.searchPhoto(scene.imageQuery)
-                                } else {
-                                    null
+                            buildScene(userPrompt, scene, pexels, unsplash, youtube).also {
+                                if (!it.degraded) {
+                                    sceneCache.put(userPrompt, it)
                                 }
-                            val music = youtube.searchVideo(scene.musicQuery)
-                            CachedScene(userPrompt, scene, pexelsVideo, photo, music).also {
-                                sceneCache.put(userPrompt, it)
                             }
                         }
                     }
@@ -184,4 +180,49 @@ fun Application.main() {
             }
         }
     }
+}
+
+private suspend fun buildScene(
+    prompt: String,
+    scene: RelaxScene,
+    pexels: PexelsClient,
+    unsplash: UnsplashClient,
+    youtube: YoutubeClient,
+): CachedScene {
+    var degraded = false
+    val video =
+        try {
+            pexels.searchVideo(scene.videoQuery, onFailure = { degraded = true })
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            logger.warn(e) { "Pexels unavailable, falling back to Unsplash" }
+            degraded = true
+            null
+        }
+    val photo =
+        if (video == null) {
+            try {
+                unsplash.searchPhoto(scene.imageQuery)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                logger.warn(e) { "Unsplash unavailable, showing scene without background media" }
+                degraded = true
+                null
+            }
+        } else {
+            null
+        }
+    val music =
+        try {
+            youtube.searchVideo(scene.musicQuery)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            logger.warn(e) { "YouTube unavailable, showing scene without music" }
+            degraded = true
+            null
+        }
+    return CachedScene(prompt, scene, video, photo, music, degraded)
 }

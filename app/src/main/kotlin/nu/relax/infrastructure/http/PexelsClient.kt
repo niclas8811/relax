@@ -6,6 +6,7 @@ import io.ktor.client.call.body
 import io.ktor.client.request.get
 import io.ktor.client.request.header
 import io.ktor.client.request.parameter
+import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import nu.relax.PexelsConfig
@@ -30,18 +31,33 @@ class PexelsClient(
     private val recentIds = ArrayDeque<Long>(RECENT_CAPACITY)
     private val recentLock = Any()
 
-    suspend fun searchVideo(query: String): PexelsVideo? =
+    suspend fun searchVideo(
+        query: String,
+        onFailure: (() -> Unit)? = null,
+    ): PexelsVideo? {
+        var failed = false
+        val video = searchVideoInternal(query) { failed = true }
+        if (video == null && failed) {
+            onFailure?.invoke()
+        }
+        return video
+    }
+
+    private suspend fun searchVideoInternal(
+        query: String,
+        onFailure: () -> Unit,
+    ): PexelsVideo? =
         retry {
             if (config.apiKey.isBlank()) {
                 logger.warn { "Pexels API key not configured, skipping" }
                 return@retry null
             }
             val page = (1..3).random()
-            var response = fetch(query, page)
+            var response = fetch(query, page, onFailure)
             if (response == null || response.videos.isEmpty()) {
                 if (page != 1) {
                     logger.info { "Pexels page $page empty for '$query', retrying page 1" }
-                    response = fetch(query, 1)
+                    response = fetch(query, 1, onFailure)
                 }
                 if (response == null || response.videos.isEmpty()) {
                     logger.warn { "Pexels returned no videos for '$query'" }
@@ -81,6 +97,7 @@ class PexelsClient(
     private suspend fun fetch(
         query: String,
         page: Int,
+        onFailure: () -> Unit,
     ): SearchResponse? =
         try {
             http
@@ -91,8 +108,12 @@ class PexelsClient(
                     parameter("per_page", 15)
                     parameter("page", page)
                     header("Authorization", config.apiKey)
-                }.body<SearchResponse>()
+                }.requireSuccess("Pexels")
+                .body<SearchResponse>()
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
+            onFailure()
             logger.warn(e) { "Pexels search failed for '$query' (page $page)" }
             null
         }

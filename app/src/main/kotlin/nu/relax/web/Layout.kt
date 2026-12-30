@@ -65,6 +65,11 @@ body.landing {
     color: var(--fog);
 }
 .landing form { display: flex; flex-direction: column; gap: 1rem; }
+.visually-hidden {
+    position: absolute; width: 1px; height: 1px;
+    padding: 0; margin: -1px; overflow: hidden;
+    clip-path: inset(50%); white-space: nowrap; border: 0;
+}
 .landing textarea {
     background: rgba(6, 13, 24, 0.55);
     border: 1px solid rgba(45, 212, 191, 0.22);
@@ -156,6 +161,13 @@ body.landing {
 }
 
 body.immersive { background: #000; overflow: hidden; }
+.bg-neutral {
+    position: fixed; inset: 0;
+    background:
+        radial-gradient(ellipse at 70% 20%, rgba(45, 212, 191, 0.12), transparent 50%),
+        radial-gradient(ellipse at 20% 80%, rgba(212, 165, 116, 0.08), transparent 45%),
+        radial-gradient(ellipse at top, var(--cove) 0%, var(--abyss) 55%, #000 100%);
+}
 .kenburns {
     position: fixed; inset: 0;
     background-size: cover; background-position: center; background-repeat: no-repeat;

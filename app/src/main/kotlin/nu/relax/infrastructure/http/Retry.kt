@@ -1,6 +1,7 @@
 package nu.relax.infrastructure.http
 
 import io.github.oshai.kotlinlogging.KotlinLogging
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -19,6 +20,8 @@ suspend fun <T> retry(
     repeat(attempts - 1) { attempt ->
         try {
             return block()
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             logger.warn(e) { "external call failed (attempt ${attempt + 1}/$attempts), retrying..." }
             delay(delayMs.milliseconds)
