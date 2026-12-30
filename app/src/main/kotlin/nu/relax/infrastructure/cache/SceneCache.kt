@@ -16,7 +16,8 @@ data class CachedScene(
     val scene: RelaxScene,
     val pexelsVideo: PexelsVideo?,
     val photo: UnsplashPhoto?,
-    val music: YoutubeVideo,
+    val music: YoutubeVideo?,
+    val degraded: Boolean = false,
 )
 
 class SceneCache(

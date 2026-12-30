@@ -15,7 +15,9 @@ dependencies {
     implementation(libs.bundles.ktor.client)
     implementation(libs.bundles.koog)
 
+    compileOnly(libs.logback)
     runtimeOnly(libs.logback)
+    testImplementation(libs.logback)
 
     testImplementation(libs.bundles.test)
     testImplementation(kotlin("test"))

@@ -34,7 +34,8 @@ class UnsplashClient(
                         parameter("per_page", 1)
                         header("Authorization", "Client-ID ${config.accessKey}")
                         header("Accept-Version", "v1")
-                    }.body()
+                    }.requireSuccess("Unsplash")
+                    .body()
 
             val first = response.results.firstOrNull()
             if (first == null) {

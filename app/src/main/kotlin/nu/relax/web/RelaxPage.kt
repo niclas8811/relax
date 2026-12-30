@@ -29,7 +29,7 @@ fun HTML.relaxPage(
     scene: RelaxScene,
     pexelsVideo: PexelsVideo?,
     photo: UnsplashPhoto?,
-    music: YoutubeVideo,
+    music: YoutubeVideo?,
 ) = page(scene.poeticText.ifBlank { "Captain's Rest" }, "immersive") {
     if (pexelsVideo != null) {
         div(classes = "bg-video") {
@@ -60,21 +60,28 @@ fun HTML.relaxPage(
             attributes["style"] = "background-image: url('${photo.url}');"
         }
     }
-    div(classes = "music-wrap music-hidden") {
-        iframe(classes = "music") {
-            src =
-                "https://www.youtube.com/embed/${music.videoId}" +
-                "?autoplay=1&loop=1&playlist=${music.videoId}&controls=1&modestbranding=1&rel=0"
-            attributes["allow"] = "autoplay; encrypted-media"
-            attributes["allowfullscreen"] = "true"
-            attributes["frameborder"] = "0"
-            attributes["title"] = music.title
+    if (pexelsVideo == null && photo == null) {
+        div(classes = "bg-neutral") {
+            attributes["aria-hidden"] = "true"
         }
-        button(classes = "music-toggle") {
-            attributes["id"] = "music-toggle"
-            attributes["aria-label"] = "Visa musikspelare"
-            attributes["title"] = "Visa musikspelare"
-            +"♪"
+    }
+    if (music != null) {
+        div(classes = "music-wrap music-hidden") {
+            iframe(classes = "music") {
+                src =
+                    "https://www.youtube.com/embed/${music.videoId}" +
+                    "?autoplay=1&loop=1&playlist=${music.videoId}&controls=1&modestbranding=1&rel=0"
+                attributes["allow"] = "autoplay; encrypted-media"
+                attributes["allowfullscreen"] = "true"
+                attributes["frameborder"] = "0"
+                attributes["title"] = music.title
+            }
+            button(classes = "music-toggle") {
+                attributes["id"] = "music-toggle"
+                attributes["aria-label"] = "Visa musikspelare"
+                attributes["title"] = "Visa musikspelare"
+                +"♪"
+            }
         }
     }
     div(classes = "caption") {

@@ -35,7 +35,8 @@ class YoutubeClient(
                         parameter("videoCategoryId", "10")
                         parameter("maxResults", 15)
                         parameter("key", config.apiKey)
-                    }.body()
+                    }.requireSuccess("YouTube")
+                    .body()
 
             if (response.items.isEmpty()) {
                 logger.warn { "YouTube returned no results for '$query', using fallback" }

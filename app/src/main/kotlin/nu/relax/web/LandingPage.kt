@@ -8,6 +8,7 @@ import kotlinx.html.div
 import kotlinx.html.form
 import kotlinx.html.h1
 import kotlinx.html.id
+import kotlinx.html.label
 import kotlinx.html.main
 import kotlinx.html.p
 import kotlinx.html.script
@@ -29,7 +30,12 @@ fun HTML.landingPage() =
             }
             form(action = "/relax", method = FormMethod.post) {
                 id = "relax-form"
+                label(classes = "visually-hidden") {
+                    htmlFor = "relax-prompt"
+                    +"Beskriv en miljö du vill befinna dig i"
+                }
                 textArea {
+                    id = "relax-prompt"
                     name = "prompt"
                     attributes["placeholder"] =
                         "Beskriv en miljö du vill befinna dig i… " +
