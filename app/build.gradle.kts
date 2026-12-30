@@ -6,6 +6,10 @@ plugins {
 }
 
 dependencies {
+    // Keep transitive runtime dependencies on versions with security fixes.
+    implementation(platform(libs.jackson.bom))
+    implementation(platform(libs.opentelemetry.bom))
+
     implementation(libs.kotlin.logging)
     implementation(libs.bundles.ktor.server)
     implementation(libs.bundles.ktor.client)
